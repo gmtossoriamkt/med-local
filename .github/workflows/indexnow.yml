@@ -1,0 +1,66 @@
+name: indexnow
+
+# После успешного deploy-dist на main: ждём, пока новая версия реально отдаётся на med-local.ru,
+# и сообщаем Яндексу (IndexNow) о новых и обновлённых страницах из sitemap.xml.
+# deploy-dist не изменён: этот workflow только читает результат его запуска.
+# Вручную: Actions → indexnow → Run workflow, в поле urls — адреса через пробел.
+
+on:
+  workflow_run:
+    workflows: [deploy-dist]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Адреса через пробел (пусто — ничего не отправлять)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ожидание, пока сайт отдаёт эту версию
+        if: github.event_name == 'workflow_run'
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          for i in $(seq 1 40); do
+            v=$(curl -fsS -m 20 "https://med-local.ru/version.txt" 2>/dev/null || true)
+            if [ "$v" = "$SHA" ]; then echo "Версия ${v:0:7} на сайте"; exit 0; fi
+            echo "ждём ($i/40): на сайте '${v:0:7}'"; sleep 15
+          done
+          echo "::warning::За 10 минут сайт не отдал версию ${SHA:0:7} — IndexNow не отправлен"
+          echo "SKIP=1" >> "$GITHUB_ENV"
+
+      - name: Проверка файла ключа на сайте
+        if: github.event_name == 'workflow_run' && env.SKIP != '1'
+        run: |
+          f=$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1)
+          got=$(curl -fsS -m 20 "https://med-local.ru/$f" || true)
+          if [ "$got" != "${f%.txt}" ]; then echo "::error::https://med-local.ru/$f не отдаёт ключ"; exit 1; fi
+
+      - name: IndexNow (по изменениям sitemap.xml)
+        if: github.event_name == 'workflow_run' && env.SKIP != '1'
+        run: node scripts/indexnow.js --base "${{ github.event.workflow_run.head_sha }}^1" --head "${{ github.event.workflow_run.head_sha }}"
+
+      - name: IndexNow (вручную, список адресов)
+        if: github.event_name == 'workflow_dispatch' && inputs.urls != ''
+        run: node scripts/indexnow.js --urls "${{ inputs.urls }}"
