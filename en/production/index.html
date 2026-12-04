@@ -279,11 +279,24 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
   "url": "https://med-local.ru/en/production/"
 }
 </script>
+<style id="mob-menu-grouped">
+.mob-menu-links{align-items:stretch;justify-content:flex-start;gap:4px;padding:calc(68px + env(safe-area-inset-top)) 24px 20px}
+.mob-menu-links>a,.mob-nav-group>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 12px;border-radius:12px;font-size:17px!important;font-weight:650!important;color:var(--ink);text-decoration:none}
+.mob-nav-group>summary{cursor:pointer;list-style:none;background:rgba(255,255,255,.82)}
+.mob-nav-group>summary::-webkit-details-marker{display:none}
+.mob-nav-group>summary::marker{content:""}
+.mob-nav-group>summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted)}
+.mob-nav-group[open]>summary::after{content:"−"}
+.mob-submenu{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:4px 12px 12px}
+.mob-submenu>a{display:flex;align-items:center;min-height:40px;padding:6px 0;font-size:14px!important;font-weight:500!important;color:var(--muted)!important;text-decoration:none}
+.mob-menu-links>a.on,.mob-submenu>a.on{color:var(--cyan)!important}
+.mob-lang-switch{display:flex;justify-content:center;gap:16px;margin-top:8px;padding:16px 0 4px}
+.mob-menu-cta{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.mob-menu-cta .btn{width:min(100%,360px);justify-content:center;text-align:center;margin-top:0!important}
+</style>
 </head>
 <body>
-<div class="mob-menu" id="mob-menu" onclick="if(event.target===event.currentTarget)toggleMenu()"><button class="mob-close" onclick="toggleMenu()" aria-label="Close menu" style="position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));background:none;border:none;cursor:pointer;padding:10px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="mob-menu-links" onclick="if(event.target===event.currentTarget)toggleMenu()">
-<a href="/en/about/">About</a><a href="/en/localization/">Localization</a><a href="/en/reverse/">Reverse Engineering</a><a href="/en/development/">Development</a><a href="/en/production/">Production</a><a href="/en/registration/">Registration</a><a href="/en/analytics/">Analytics</a><a href="/en/assessment/">Quick assessment</a><a href="/en/pricing/">Pricing</a><a href="/en/cases/">Cases</a><a href="/en/contacts/">Contacts</a><div class="mob-lang-switch"><a href="/production/">RU</a><a href="/en/production/" class="active">EN</a></div>
-  </div><div class="mob-menu-cta" onclick="if(event.target===event.currentTarget)toggleMenu()"><a href="/en/contacts/" class="btn pri" style="margin-top:16px" onclick="toggleMenu()">Get a Quote</a></div></div>
+<div class="mob-menu" id="mob-menu" onclick="if(event.target===event.currentTarget)toggleMenu()"><button class="mob-close" onclick="toggleMenu()" aria-label="Close menu" style="position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));background:none;border:none;cursor:pointer;padding:10px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav class="mob-menu-links" aria-label="Main navigation"><a href="/en/">Home</a><details class="mob-nav-group" open><summary>Services</summary><div class="mob-submenu"><a href="/en/localization/">Localization</a><a href="/en/reverse/">Reverse Engineering</a><a href="/en/development/">Development</a><a href="/en/production/" class="on">Production</a><a href="/en/registration/">Registration</a><a href="/en/analytics/">Analytics</a><a href="/en/assessment/">Quick assessment</a></div></details><a href="/en/cases/">Cases</a><a href="/en/about/">About</a><a href="/en/pricing/">Pricing</a><a href="/en/contacts/">Contacts</a><div class="mob-lang-switch"><a href="/production/">RU</a><a href="/en/production/" class="active">EN</a></div></nav><div class="mob-menu-cta" onclick="if(event.target===event.currentTarget)toggleMenu()"><a href="/en/contacts/" class="btn pri" style="margin-top:16px" onclick="toggleMenu()">Get a Quote</a></div></div>
 <header><div class="wrap nav">
   <a class="logo" href="/en/" aria-label="Engineering &amp; Regulatory Center — home">
   <img
