@@ -71,7 +71,7 @@ const norm = s => String(s).replace(/\s+/g, ' ').trim();
 //   пары <h3>/<h4> вопрос + <p> ответ под заголовком <h2>FAQ… / Частые вопросы…</h2>
 const faqPairs = re => [...re].map(m => [strip(m[1]), strip(m[2])]);
 function visibleFaq(h) {
-  const det = faqPairs(h.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/g));
+  const det = faqPairs(h.matchAll(/<details\b[^>]*class=["'](?:[^"']*\b)?faq-item(?:\b[^"']*)?["'][^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/g));
   if (det.length) return det;
   const item = faqPairs(h.matchAll(/<div class=["']faq-item["']>\s*<h4[^>]*>([\s\S]*?)<\/h4>\s*<p[^>]*>([\s\S]*?)<\/p>/g));
   if (item.length) return item;
