@@ -279,23 +279,31 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does medical device localization cost?", "acceptedAnswer": {"@type": "Answer", "text": "The cost depends on the device type and scope of work: from RUB 800K for localizing consumables to RUB 5M and above for localizing an electronic device with development and registration."}}, {"@type": "Question", "name": "How much does medical device registration cost?", "acceptedAnswer": {"@type": "Answer", "text": "Class 1 device registration starts from RUB 700K, Class 2a from RUB 1M. The exact price depends on existing documentation and whether testing is required."}}]}
 </script>
 <style id="mob-menu-grouped">
-.mob-menu-links{align-items:stretch;justify-content:flex-start;gap:4px;padding:calc(68px + env(safe-area-inset-top)) 24px 20px}
-.mob-menu-links>a,.mob-nav-group>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 12px;border-radius:12px;font-size:17px!important;font-weight:650!important;color:var(--ink);text-decoration:none}
-.mob-nav-group>summary{cursor:pointer;list-style:none;background:rgba(255,255,255,.82)}
-.mob-nav-group>summary::-webkit-details-marker{display:none}
-.mob-nav-group>summary::marker{content:""}
-.mob-nav-group>summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted)}
-.mob-nav-group[open]>summary::after{content:"−"}
-.mob-submenu{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:4px 12px 12px}
-.mob-submenu>a{display:flex;align-items:center;min-height:40px;padding:6px 0;font-size:14px!important;font-weight:500!important;color:var(--muted)!important;text-decoration:none}
-.mob-menu-links>a.on,.mob-submenu>a.on{color:var(--cyan)!important}
-.mob-lang-switch{display:flex;justify-content:center;gap:16px;margin-top:8px;padding:16px 0 4px}
-.mob-menu-cta{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-.mob-menu-cta .btn{width:min(100%,360px);justify-content:center;text-align:center;margin-top:0!important}
+#mob-menu{background:rgba(28,43,61,.48)}
+#mob-menu .mob-close{z-index:220;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:10px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:12px}
+#mob-menu .mob-menu-links,#mob-menu .mob-menu-contact,#mob-menu .mob-menu-cta{box-sizing:border-box;width:min(525px,100%);margin-left:auto;background:#fff}
+#mob-menu .mob-menu-links{align-items:stretch;justify-content:flex-start;gap:0;padding:calc(96px + env(safe-area-inset-top)) 24px 12px}
+#mob-menu .mob-menu-links>a,#mob-menu .mob-nav-group>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:15px 4px;border-bottom:1px solid var(--line);border-radius:0;font-size:17px!important;font-weight:700!important;color:var(--ink);text-decoration:none}
+#mob-menu .mob-nav-group>summary{cursor:pointer;list-style:none;background:transparent}
+#mob-menu .mob-nav-group>summary::-webkit-details-marker{display:none}
+#mob-menu .mob-nav-group>summary::marker{content:""}
+#mob-menu .mob-nav-group>summary::after{content:"";width:8px;height:8px;margin-right:3px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease}
+#mob-menu .mob-nav-group[open]>summary{border-bottom:0;color:var(--cyan)}
+#mob-menu .mob-nav-group[open]>summary::after{transform:rotate(225deg);border-color:var(--cyan)}
+#mob-menu .mob-submenu{display:flex;flex-direction:column;gap:14px;padding:5px 8px 18px 12px;border-bottom:1px solid var(--line)}
+#mob-menu .mob-submenu>a{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:3px 0;font-size:15px!important;font-weight:500!important;color:var(--ink)!important;text-decoration:none}
+#mob-menu .mob-sublink-note{font-size:12px;line-height:1.45;color:var(--muted)}
+#mob-menu .mob-menu-links>a.on,#mob-menu .mob-submenu>a.on{color:var(--cyan)!important}
+#mob-menu .mob-menu-contact{flex-shrink:0;display:grid;gap:8px;padding:12px 24px 14px;border-top:1px solid var(--line);font-size:14px}
+#mob-menu .mob-menu-contact>a{color:var(--ink);font-weight:600;text-decoration:none}
+#mob-menu .mob-menu-contact-social{display:flex;gap:18px}
+#mob-menu .mob-menu-contact-social>a{color:var(--muted);font-size:13px;text-decoration:none}
+#mob-menu .mob-menu-cta{flex-shrink:0;padding:12px 24px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+#mob-menu .mob-menu-cta .btn{width:100%;justify-content:center;text-align:center;margin-top:0!important}
 </style>
 </head>
 <body>
-<div class="mob-menu" id="mob-menu" onclick="if(event.target===event.currentTarget)toggleMenu()"><button class="mob-close" onclick="toggleMenu()" aria-label="Close menu" style="position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));background:none;border:none;cursor:pointer;padding:10px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav class="mob-menu-links" aria-label="Main navigation"><a href="/en/">Home</a><details class="mob-nav-group"><summary>Services</summary><div class="mob-submenu"><a href="/en/localization/">Localization</a><a href="/en/reverse/">Reverse Engineering</a><a href="/en/development/">Development</a><a href="/en/production/">Production</a><a href="/en/registration/">Registration</a><a href="/en/analytics/">Analytics</a><a href="/en/assessment/">Quick assessment</a></div></details><a href="/en/cases/">Cases</a><a href="/en/about/">About</a><a href="/en/pricing/" class="on">Pricing</a><a href="/en/contacts/">Contacts</a><div class="mob-lang-switch"><a href="/pricing/">RU</a><a href="/en/pricing/" class="active">EN</a></div></nav><div class="mob-menu-cta" onclick="if(event.target===event.currentTarget)toggleMenu()"><a href="/en/contacts/" class="btn pri" style="margin-top:16px" onclick="toggleMenu()">Get a Quote</a></div></div>
+<div class="mob-menu" id="mob-menu" onclick="if(event.target===event.currentTarget)toggleMenu()"><button class="mob-close" onclick="toggleMenu()" aria-label="Close menu" style="position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));background:none;border:none;cursor:pointer;padding:10px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav class="mob-menu-links" aria-label="Main navigation"><details class="mob-nav-group" name="mob-nav-groups"><summary>Services</summary><div class="mob-submenu"><a href="/en/localization/"><span>Localization</span><span class="mob-sublink-note">From product analysis to local manufacturing</span></a><a href="/en/reverse/"><span>Reverse Engineering</span><span class="mob-sublink-note">Functional analysis and independent development</span></a><a href="/en/development/"><span>Development</span><span class="mob-sublink-note">Electronics, software, enclosure and prototype</span></a><a href="/en/production/"><span>Production</span><span class="mob-sublink-note">Manufacturing setup and serial production</span></a><a href="/en/registration/"><span>Registration</span><span class="mob-sublink-note">Russian and EAEU registration</span></a><a href="/en/analytics/"><span>Analytics</span><span class="mob-sublink-note">Market, registries and project economics</span></a><a href="/en/assessment/"><span>Quick assessment</span><span class="mob-sublink-note">Initial localization roadmap</span></a></div></details><a href="/en/cases/"><span>Cases</span></a><a href="/en/about/"><span>About</span></a><a href="/en/pricing/" class="on"><span>Pricing</span></a><a href="/en/contacts/"><span>Contacts</span></a><div class="mob-lang-switch"><a href="/pricing/">RU</a><a href="/en/pricing/" class="active">EN</a></div></nav><div class="mob-menu-contact"><a href="tel:+79853169104">+7 985 316-91-04</a><a href="mailto:info@med-local.ru">info@med-local.ru</a><div class="mob-menu-contact-social"><a href="https://t.me/tandelovtat" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://max.ru/u/f9LHodD0cOLDvyS7TfGCuqMQTcuMpF-2LxGuF5nNyXHgZFoFnYUC0KjLnaQ" target="_blank" rel="noopener noreferrer">MAX</a></div></div><div class="mob-menu-cta" onclick="if(event.target===event.currentTarget)toggleMenu()"><a href="/en/contacts/" class="btn pri" onclick="toggleMenu()">Get a Quote</a></div></div>
 <header><div class="wrap nav">
   <a class="logo" href="/en/" aria-label="Engineering &amp; Regulatory Center — home">
   <img
@@ -402,5 +410,6 @@ function calcPr(){
 
 <script>function toggleMenu(){document.getElementById('burger').classList.toggle('open');document.getElementById('mob-menu').classList.toggle('open');document.body.style.overflow=document.getElementById('mob-menu').classList.contains('open')?'hidden':'';var cb=document.getElementById('cookie-consent-banner');if(cb)cb.style.display=document.getElementById('mob-menu').classList.contains('open')?'none':'';}</script>
 <script src="/cookie-consent.js" defer></script>
+<script id="mob-menu-exclusive">document.querySelectorAll('.mob-nav-group').forEach(function(group){group.addEventListener('toggle',function(){if(group.open)document.querySelectorAll('.mob-nav-group[open]').forEach(function(other){if(other!==group)other.open=false;});});});</script>
 </body>
 </html>
