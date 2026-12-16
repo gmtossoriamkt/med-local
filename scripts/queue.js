@@ -7,17 +7,12 @@ process.chdir(root);
 const dir = 'drafts/queue';
 const now = new Date(Date.now() + 3 * 3600000).toISOString();
 const all = process.argv.includes('--preview-all');
-const items = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort();
-const dates = new Set(), slugs = new Set();
+const previous = all ? null : fs.readFileSync(process.argv[2],'utf8');
+const history = all ? {} : JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const items = require('./queue-calendar')(fs.readdirSync(dir), now, previous, history);
+if (!all) fs.writeFileSync(process.argv[3],JSON.stringify(Object.fromEntries(items.map(i=>[i.slug,i.date]))));
 const result = [];
-for (const file of items) {
-  const [,date,slug] = /^(\d{4}-\d\d-\d\d)-([a-z0-9-]+)\.md$/.exec(file) || [];
-  if (!date || !slug || dates.has(date) || slugs.has(slug) ||
-      ![1,2,3,4,5].includes(new Date(date).getUTCDay()) || new Date(date).toISOString().slice(0,10)!==date)
-    throw Error('Invalid or duplicate date/slug: '+file);
-  dates.add(date);
-  slugs.add(slug);
-  if (!all && now < date+'T08:00') continue;
+for (const {file,date,slug} of items) {
   const md = dir+'/'+file;
   const [title,desc,kicker] = fs.readFileSync(md,'utf8').split(/\r?\n/);
   const url = '/blog/'+slug+'/';

@@ -1,0 +1,43 @@
+name: queue-alerts
+on:
+  workflow_run:
+    workflows: [deploy-dist, indexnow]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: queue-alerts
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    if: github.event.repository.private == false && (github.event.workflow_run.conclusion == 'failure' || (github.event.workflow_run.name == 'deploy-dist' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const repo = context.repo;
+            let title, body;
+            if (run.conclusion === 'failure') {
+              title = 'med-local.ru — ошибка автоматизации ' + run.name + ' #' + run.id;
+              body = 'Откройте [журнал запуска](' + run.html_url + ') и проверьте шаг с ошибкой.';
+            } else {
+              const read = async (path, ref) => (await github.rest.repos.getContent({...repo,path,ref})).data;
+              const history = JSON.parse(Buffer.from((await read('queue-history.json','timeweb-dist')).content,'base64').toString());
+              const files = (await read('drafts/queue',run.head_sha)).filter(f=>f.name.endsWith('.md'));
+              const left = files.filter(f=>!Object.hasOwn(history,f.name.slice(11,-3)));
+              if (left.length > 5) return;
+              const last = files.map(f=>f.name.slice(0,10)).sort().pop();
+              title = 'med-local.ru — пополнить очередь статей до ' + last;
+              body = 'На момент проверки осталось статей — ' + left.length + '. Добавьте новые материалы в drafts/queue. [Журнал публикации](' + run.html_url + ').';
+            }
+            for await (const page of github.paginate.iterator(github.rest.issues.listForRepo,{...repo,state:'all',creator:'github-actions[bot]',per_page:100})) {
+              if (page.data.some(i=>i.title===title)) return;
+            }
+            await github.rest.issues.create({...repo,title,body});

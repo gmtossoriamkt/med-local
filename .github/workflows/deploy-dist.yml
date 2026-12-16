@@ -45,7 +45,15 @@ jobs:
 
       - name: Добавить готовые статьи по московской дате
         id: queue
-        run: node scripts/queue.js
+        run: |
+          set -eu
+          git show origin/timeweb-dist:sitemap.xml > "$RUNNER_TEMP/previous.xml"
+          if git cat-file -e origin/timeweb-dist:queue-history.json 2>/dev/null; then
+            git show origin/timeweb-dist:queue-history.json > "$RUNNER_TEMP/history.json"
+          else
+            echo "{}" > "$RUNNER_TEMP/history.json"
+          fi
+          node scripts/queue.js "$RUNNER_TEMP/previous.xml" "$RUNNER_TEMP/history.json"
 
       - name: Определить новые адреса
         id: release
@@ -53,7 +61,6 @@ jobs:
           LATEST: ${{ steps.queue.outputs.latest }}
         run: |
           set -eu
-          git show origin/timeweb-dist:sitemap.xml > "$RUNNER_TEMP/previous.xml"
           if [ "$GITHUB_EVENT_NAME" = schedule ] && { [ -z "$LATEST" ] || grep -Fq "<loc>$LATEST</loc>" "$RUNNER_TEMP/previous.xml"; }; then
             echo 'Очередь не изменилась'
             exit 0
@@ -69,6 +76,7 @@ jobs:
         if: steps.release.outputs.publish == 'yes'
         run: |
           node scripts/build-dist.js
+          cp "$RUNNER_TEMP/history.json" dist/queue-history.json
           cp "$RUNNER_TEMP/urls" dist/queue-urls.txt
           printf '%s' "${GITHUB_SHA}" > dist/version.txt
           echo "$GITHUB_RUN_ID" > dist/release-id.txt
