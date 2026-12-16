@@ -40,11 +40,19 @@ jobs:
       - name: Ожидание, пока сайт отдаёт эту версию
         if: github.event_name == 'workflow_run'
         env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          if [ "${{ github.event.workflow_run.event }}" = schedule ]; then
+            git fetch --depth=1 origin timeweb-dist
+            if [ "$(git show FETCH_HEAD:release-id.txt)" != "$RUN_ID" ]; then
+              echo "SKIP=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          fi
           for i in $(seq 1 40); do
             v=$(curl -fsS -m 20 "https://med-local.ru/version.txt" 2>/dev/null || true)
-            if [ "$v" = "$SHA" ]; then echo "Версия ${v:0:7} на сайте"; exit 0; fi
+            if [ "$v" = "$SHA" ] && [ "$(curl -fsS -m 15 https://med-local.ru/release-id.txt)" = "$RUN_ID" ]; then echo "Версия ${v:0:7} на сайте"; exit 0; fi
             echo "ждём ($i/40): на сайте '${v:0:7}'"; sleep 15
           done
           echo "::warning::За 10 минут сайт не отдал версию ${SHA:0:7} — IndexNow не отправлен"
@@ -57,8 +65,14 @@ jobs:
           got=$(curl -fsS -m 20 "https://med-local.ru/$f" || true)
           if [ "$got" != "${f%.txt}" ]; then echo "::error::https://med-local.ru/$f не отдаёт ключ"; exit 1; fi
 
-      - name: IndexNow (по изменениям sitemap.xml)
+      - name: Новые статьи очереди
         if: github.event_name == 'workflow_run' && env.SKIP != '1'
+        run: |
+          urls=$(curl -fsS --max-time 20 https://med-local.ru/queue-urls.txt)
+          if [ -n "$urls" ]; then node scripts/indexnow.js --urls "$urls https://med-local.ru/blog/"; fi
+
+      - name: IndexNow (по изменениям sitemap.xml)
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && env.SKIP != '1'
         run: node scripts/indexnow.js --base "${{ github.event.workflow_run.head_sha }}^1" --head "${{ github.event.workflow_run.head_sha }}"
 
       - name: IndexNow (вручную, список адресов)

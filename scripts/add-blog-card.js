@@ -26,7 +26,7 @@ const path = require('path');
 const lib = require('./blog-cards');
 
 const ROOT = path.resolve(__dirname, '..');
-const RUBRICS = ['pp719', 'krov', 'bally', 'gisp', 'goszakupki'];
+const RUBRICS = ['pp719', 'krov', 'bally', 'gisp', 'goszakupki', 'engineering'];
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 function fail(msg) {

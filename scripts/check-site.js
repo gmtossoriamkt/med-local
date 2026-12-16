@@ -32,7 +32,7 @@ const { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 process.chdir(ROOT);
 const ORIGIN = 'https://med-local.ru';
-const RUBRICS = ['pp719', 'krov', 'bally', 'gisp', 'goszakupki'];
+const RUBRICS = ['pp719', 'krov', 'bally', 'gisp', 'goszakupki', 'engineering'];
 const SKIP = new Set(['.git', 'node_modules', '.claude', 'drafts', 'dist']); // drafts/ — черновики вне публикации (см. .vercelignore)
 
 // Статьи blog/<slug>/, которые НАМЕРЕННО не должны быть ни в sitemap.xml, ни среди карточек /blog (каждая — с причиной).
