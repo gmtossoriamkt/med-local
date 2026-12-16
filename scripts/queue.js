@@ -23,7 +23,7 @@ for (const file of items) {
   const url = '/blog/'+slug+'/';
   if (fs.existsSync('blog/'+slug)) throw Error('Already published: '+slug);
   const dateRu = new Date(date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(/\sг\.$/,'');
-  const config = {slug,title,desc,kicker,crumb:title,date,dateRu,faqCount:5,
+  const config = {slug,title,desc,kicker,crumb:title,date,dateRu,faqCount:2,editorial:true,
     template:'blog/zakupki-opk-pp1875/index.html',md:dir+'/current.tmp',
     mailSubject:encodeURIComponent(title),mailButton:'Обсудить проект',
     related:[['/development/','Разработка медицинских изделий'],['/localization/','Оценка локализации'],['/production/','Подготовка производства']]};
