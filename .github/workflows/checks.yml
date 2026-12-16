@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - run: node scripts/queue-calendar.js
       - run: node scripts/queue.js --preview-all
       - name: check-site
         run: node scripts/check-site.js
@@ -21,3 +22,8 @@ jobs:
         run: |
           test -f dist/404.html && test -f dist/index.html
           ! test -e dist/scripts && ! test -e dist/CLAUDE.md && ! test -e dist/drafts
+      - name: Проверка шаблона в Chrome на двух ширинах
+        run: |
+          node scripts/queue-urls.js /dev/null | head -1 > "$RUNNER_TEMP/pages"
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-queue-page.js "$RUNNER_TEMP/pages" --preview

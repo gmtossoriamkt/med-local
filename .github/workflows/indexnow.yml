@@ -55,8 +55,8 @@ jobs:
             if [ "$v" = "$SHA" ] && [ "$(curl -fsS -m 15 https://med-local.ru/release-id.txt)" = "$RUN_ID" ]; then echo "Версия ${v:0:7} на сайте"; exit 0; fi
             echo "ждём ($i/40): на сайте '${v:0:7}'"; sleep 15
           done
-          echo "::warning::За 10 минут сайт не отдал версию ${SHA:0:7} — IndexNow не отправлен"
-          echo "SKIP=1" >> "$GITHUB_ENV"
+          echo "::error::За 10 минут сайт не отдал версию ${SHA:0:7} — IndexNow не отправлен"
+          exit 1
 
       - name: Проверка файла ключа на сайте
         if: github.event_name == 'workflow_run' && env.SKIP != '1'
@@ -69,7 +69,11 @@ jobs:
         if: github.event_name == 'workflow_run' && env.SKIP != '1'
         run: |
           urls=$(curl -fsS --max-time 20 https://med-local.ru/queue-urls.txt)
-          if [ -n "$urls" ]; then node scripts/indexnow.js --urls "$urls https://med-local.ru/blog/"; fi
+          if [ -z "$urls" ]; then exit 0; fi
+          echo "$urls" > "$RUNNER_TEMP/pages"
+          node scripts/indexnow.js --urls "$urls https://med-local.ru/blog/"
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-queue-page.js "$RUNNER_TEMP/pages"
 
       - name: IndexNow (по изменениям sitemap.xml)
         if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && env.SKIP != '1'
