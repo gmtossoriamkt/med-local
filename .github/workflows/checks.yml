@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - run: node scripts/queue.js --preview-all
       - name: check-site
         run: node scripts/check-site.js
       - name: build-dist

@@ -29,7 +29,7 @@ const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt
 const md = fs.readFileSync(C.md, 'utf8').replace(/\r\n/g, '\n').split('\n');
 const h1 = md[0].replace(/^# /, '').trim();
 const byline = md[2].trim();
-if (!/^А\.-Т\. Танделов/.test(byline)) throw new Error('байлайн не найден');
+if (!(C.editorial ? byline === 'Редакция Инженерного центра' : /^А\.-Т\. Танделов/.test(byline))) throw new Error('байлайн не найден');
 const blocks = md.slice(3);
 const body = [], faq = [], norm = [];
 let cta = null, mode = 'body', list = null, listTag = 'ul';
@@ -80,7 +80,7 @@ if (!norm.length) throw new Error('нормативная база пуста');
 
 const faqHtml = faq.map(f => '<div class="faq-item"><h4>' + inline(f.q) + '</h4><p>' + inline(f.a) + '</p></div>').join('\n');
 const ctaHtml = '<div class="article-cta">\n  <b>' + inline(cta.title) + '</b>\n  <p>' + inline(cta.text) + '</p>\n  <a class="btn pri" href="mailto:info@med-local.ru?subject=' + C.mailSubject + '">' + C.mailButton + '</a>\n</div>';
-const normHtml = '<h3>Нормативная база</h3>\n<ul>\n' + norm.map(x => '<li>' + inline(x) + '</li>').join('\n') + '\n</ul>';
+const normHtml = '<h3>' + (C.editorial ? 'Материалы по теме' : 'Нормативная база') + '</h3>\n<ul>\n' + norm.map(x => '<li>' + inline(x) + '</li>').join('\n') + '\n</ul>';
 
 // --- шаблон
 const raw = fs.readFileSync(C.template, 'utf8');
@@ -96,8 +96,8 @@ sub(/<meta property="og:description" content="[^"]*">/, '<meta property="og:desc
 sub(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + URL + '">', 'og:url');
 
 const article = { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: C.desc, url: URL,
-  datePublished: C.date + 'T00:00:00+03:00', dateModified: C.date + 'T00:00:00+03:00',
-  author: { '@type': 'Person', name: 'А.-Т. Танделов', url: 'https://med-local.ru/about/' },
+  datePublished: C.date + (C.editorial?'T08:00:00+03:00':'T00:00:00+03:00'), dateModified: C.date + (C.editorial?'T08:00:00+03:00':'T00:00:00+03:00'),
+  author: C.editorial ? { '@type':'Organization',name:'Инженерный центр',url:'https://med-local.ru/about/' } : { '@type': 'Person', name: 'А.-Т. Танделов', url: 'https://med-local.ru/about/' },
   publisher: { '@type': 'Organization', name: 'Инженерный центр', url: 'https://med-local.ru', logo: { '@type': 'ImageObject', url: 'https://med-local.ru/logo.svg' } },
   image: 'https://med-local.ru/og-image.png', inLanguage: 'ru', mainEntityOfPage: { '@type': 'WebPage', '@id': URL } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: plain(inline(f.q)), acceptedAnswer: { '@type': 'Answer', text: plain(inline(f.a)) } })) };

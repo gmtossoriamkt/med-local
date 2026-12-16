@@ -9,6 +9,8 @@ name: deploy-dist
 #   DEPLOY_CHECK_URL (static-приложение), DEPLOY_CHECK_URL_DOCKER (Docker-приложение). Пустые — шаг пропускается.
 
 on:
+  schedule:
+    - cron: "0 5 * * 1-5" # 08:00 Moscow
   push:
     branches: [main, infra/timeweb-migration]
 
@@ -21,6 +23,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name != 'schedule' || github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,13 +43,35 @@ jobs:
             exit 1
           fi
 
+      - name: Добавить готовые статьи по московской дате
+        id: queue
+        run: node scripts/queue.js
+
+      - name: Определить новые адреса
+        id: release
+        env:
+          LATEST: ${{ steps.queue.outputs.latest }}
+        run: |
+          set -eu
+          git show origin/timeweb-dist:sitemap.xml > "$RUNNER_TEMP/previous.xml"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && { [ -z "$LATEST" ] || grep -Fq "<loc>$LATEST</loc>" "$RUNNER_TEMP/previous.xml"; }; then
+            echo 'Очередь не изменилась'
+            exit 0
+          fi
+          echo 'publish=yes' >> "$GITHUB_OUTPUT"
+          node scripts/queue-urls.js "$RUNNER_TEMP/previous.xml" > "$RUNNER_TEMP/urls"
+
       - name: check-site
+        if: steps.release.outputs.publish == 'yes'
         run: node scripts/check-site.js
 
       - name: build-dist
+        if: steps.release.outputs.publish == 'yes'
         run: |
           node scripts/build-dist.js
+          cp "$RUNNER_TEMP/urls" dist/queue-urls.txt
           printf '%s' "${GITHUB_SHA}" > dist/version.txt
+          echo "$GITHUB_RUN_ID" > dist/release-id.txt
           test -f dist/404.html && test -f dist/index.html
           for p in scripts drafts CLAUDE.md README.md vercel.json deploy .github; do
             if [ -e "dist/$p" ]; then echo "::error::В dist попало служебное: $p"; exit 1; fi
@@ -54,6 +79,7 @@ jobs:
           echo "dist: $(find dist -type f | wc -l) файлов, $(du -sh dist | cut -f1)"
 
       - name: Публикация в timeweb-dist (только содержимое dist)
+        if: steps.release.outputs.publish == 'yes'
         run: |
           rm -rf pub-static && mkdir pub-static && cp -a dist/. pub-static/
           cd pub-static
@@ -66,6 +92,7 @@ jobs:
           echo "timeweb-dist обновлена: $(git rev-parse --short HEAD) ← ${GITHUB_SHA}"
 
       - name: Публикация в timeweb-docker (Dockerfile + Caddyfile + site/)
+        if: steps.release.outputs.publish == 'yes'
         run: |
           rm -rf pub-docker && mkdir -p pub-docker/site
           cp -a dist/. pub-docker/site/
@@ -81,26 +108,28 @@ jobs:
           echo "timeweb-docker обновлена: $(git rev-parse --short HEAD) ← ${GITHUB_SHA}"
 
       - name: Ожидание выкладки на Timeweb (static)
+        if: steps.release.outputs.publish == 'yes'
         env:
           URL: ${{ vars.DEPLOY_CHECK_URL }}
         run: |
           if [ -z "$URL" ]; then echo "DEPLOY_CHECK_URL не задан — пропуск"; exit 0; fi
           for i in $(seq 1 40); do
             v=$(curl -fsS -m 20 "$URL/version.txt" 2>/dev/null || true)
-            if [ "$v" = "$GITHUB_SHA" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
+            if [ "$v" = "$GITHUB_SHA" ] && [ "$(curl -fsS -m 15 "$URL/release-id.txt" || true)" = "$GITHUB_RUN_ID" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
             echo "ждём ($i/40): сейчас на сайте '${v:0:7}'"; sleep 15
           done
           echo "::error::За 10 минут $URL не отдал version.txt с коммитом ${GITHUB_SHA:0:7}. Смотрите лог деплоя в панели Timeweb."
           exit 1
 
       - name: Ожидание выкладки на Timeweb (Docker)
+        if: steps.release.outputs.publish == 'yes'
         env:
           URL: ${{ vars.DEPLOY_CHECK_URL_DOCKER }}
         run: |
           if [ -z "$URL" ]; then echo "DEPLOY_CHECK_URL_DOCKER не задан — пропуск"; exit 0; fi
           for i in $(seq 1 40); do
             v=$(curl -fsS -m 20 "$URL/version.txt" 2>/dev/null || true)
-            if [ "$v" = "$GITHUB_SHA" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
+            if [ "$v" = "$GITHUB_SHA" ] && [ "$(curl -fsS -m 15 "$URL/release-id.txt" || true)" = "$GITHUB_RUN_ID" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
             echo "ждём ($i/40): сейчас на сайте '${v:0:7}'"; sleep 15
           done
           echo "::error::За 10 минут $URL не отдал version.txt с коммитом ${GITHUB_SHA:0:7}. Смотрите лог деплоя в панели Timeweb."
