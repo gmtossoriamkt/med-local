@@ -115,7 +115,7 @@ jobs:
           if [ -z "$URL" ]; then echo "DEPLOY_CHECK_URL не задан — пропуск"; exit 0; fi
           for i in $(seq 1 40); do
             v=$(curl -fsS -m 20 "$URL/version.txt" 2>/dev/null || true)
-            if [ "$v" = "$GITHUB_SHA" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
+            if [ "$v" = "$GITHUB_SHA" ] && [ "$(curl -fsS -m 15 "$URL/release-id.txt" || true)" = "$GITHUB_RUN_ID" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
             echo "ждём ($i/40): сейчас на сайте '${v:0:7}'"; sleep 15
           done
           echo "::error::За 10 минут $URL не отдал version.txt с коммитом ${GITHUB_SHA:0:7}. Смотрите лог деплоя в панели Timeweb."
@@ -129,7 +129,7 @@ jobs:
           if [ -z "$URL" ]; then echo "DEPLOY_CHECK_URL_DOCKER не задан — пропуск"; exit 0; fi
           for i in $(seq 1 40); do
             v=$(curl -fsS -m 20 "$URL/version.txt" 2>/dev/null || true)
-            if [ "$v" = "$GITHUB_SHA" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
+            if [ "$v" = "$GITHUB_SHA" ] && [ "$(curl -fsS -m 15 "$URL/release-id.txt" || true)" = "$GITHUB_RUN_ID" ]; then echo "Выложено: $URL → ${v:0:7}"; exit 0; fi
             echo "ждём ($i/40): сейчас на сайте '${v:0:7}'"; sleep 15
           done
           echo "::error::За 10 минут $URL не отдал version.txt с коммитом ${GITHUB_SHA:0:7}. Смотрите лог деплоя в панели Timeweb."
