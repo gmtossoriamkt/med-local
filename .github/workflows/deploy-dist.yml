@@ -10,7 +10,7 @@ name: deploy-dist
 
 on:
   schedule:
-    - cron: "0 5 * * 1-5" # 08:00 Moscow
+    - cron: "7 5 * * 1-5" # 08:07 Moscow
   push:
     branches: [main, infra/timeweb-migration]
 
