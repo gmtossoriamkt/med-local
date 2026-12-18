@@ -28,8 +28,8 @@ const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt
 // --- разбор markdown
 const md = fs.readFileSync(C.md, 'utf8').replace(/\r\n/g, '\n').split('\n');
 const h1 = md[0].replace(/^# /, '').trim();
-const byline = md[2].trim();
-if (!(C.editorial ? byline === 'Редакция Инженерного центра' : /^А\.-Т\. Танделов/.test(byline))) throw new Error('байлайн не найден');
+const byline = md[2].trim().replace(/^(А\.-Т\. Танделов, )CEO ГМТ(?=\s*·|$)/, '$1генеральный директор ГМТ');
+if (!(C.editorial ? byline === 'Редакция Инженерного центра' : /^А\.-Т\. Танделов, генеральный директор ГМТ(?:\s*·|$)/.test(byline))) throw new Error('байлайн не найден');
 const blocks = md.slice(3);
 const body = [], faq = [], norm = [];
 let cta = null, mode = 'body', list = null, listTag = 'ul';
@@ -97,7 +97,7 @@ sub(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content
 
 const article = { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: C.desc, url: URL,
   datePublished: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'), dateModified: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'),
-  author: C.editorial ? { '@type':'Organization',name:'Инженерный центр',url:'https://med-local.ru/about/' } : { '@type': 'Person', name: 'А.-Т. Танделов', url: 'https://med-local.ru/about/' },
+  author: C.editorial ? { '@type':'Organization',name:'Инженерный центр',url:'https://med-local.ru/about/' } : { '@type': 'Person', name: 'А.-Т. Танделов', jobTitle: 'Генеральный директор ГМТ', url: 'https://med-local.ru/about/' },
   publisher: { '@type': 'Organization', name: 'Инженерный центр', url: 'https://med-local.ru', logo: { '@type': 'ImageObject', url: 'https://med-local.ru/logo.svg' } },
   image: 'https://med-local.ru/og-image.png', inLanguage: 'ru', mainEntityOfPage: { '@type': 'WebPage', '@id': URL } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: plain(inline(f.q)), acceptedAnswer: { '@type': 'Answer', text: plain(inline(f.a)) } })) };
