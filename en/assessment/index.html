@@ -269,6 +269,8 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
 .qz-opt:hover{border-color:var(--cyan)}
 .qz-opt input{margin-top:2px;accent-color:var(--cyan);flex:none}
 .qz-opt:has(input:checked){border-color:var(--cyan);background:var(--cyan-soft)}
+#qz-res{scroll-margin-top:104px}
+#qz-form input:focus-visible,#qz-form button:focus-visible,#qz-res :is(a,input,textarea,button,h2):focus-visible{outline:3px solid #0b645f;outline-offset:3px}
 .qz-err{color:#b42318;font-size:13.5px;margin:10px 0 0;display:none}
 .qz-res{display:none;margin-top:28px;border-top:1px solid var(--line);padding-top:26px}
 .qz-res h2{margin:0 0 6px}
@@ -350,13 +352,13 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
         <label class="qz-opt"><input type="radio" name="q6" value="no">No</label>
         <label class="qz-opt"><input type="radio" name="q6" value="unknown">I don't know</label>
       </div></fieldset>
-      <button type="button" class="btn pri" id="qz-go">Show the route</button>
+      <button type="button" class="btn pri" id="qz-go" aria-controls="qz-res">Show the route</button>
       <p class="qz-err" id="qz-err" role="alert">Please answer all questions to see the route.</p>
     </form>
 
-    <div class="qz-res" id="qz-res" aria-live="polite">
+    <div class="qz-res" id="qz-res">
       <span class="tag">Result</span>
-      <h2 class="h-l">Preliminary route</h2>
+      <h2 class="h-l" id="qz-result-title" tabindex="-1">Preliminary route</h2>
       <ol class="qz-steps" id="qz-steps"></ol>
       <h3 class="h-m" style="margin:22px 0 4px">What to prepare for an exact check</h3>
       <ul class="qz-list">
@@ -372,9 +374,9 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
         <h3 class="h-m">Let us check your product in detail</h3>
         <p style="font-size:14px;color:var(--muted);margin:0 0 16px">Leave your contacts: a specialist will check the Decree 719 position for your device and reply within one business day. The answers below will be sent with the request and you can edit them.</p>
         <form class="frm" onsubmit="return sendLead(this)" method="post">
-          <div><label>Name & Company</label><input name="name" required placeholder="John, MedTech Inc."></div>
-          <div><label>Phone / WhatsApp</label><input name="phone" required placeholder="+1 ..."></div>
-          <div><label>Product and your answers</label><textarea name="device" id="qz-device" rows="4" maxlength="480" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 14px;font-size:14px;font-family:inherit;resize:vertical"></textarea></div>
+          <div><label for="qz-name">Name & Company</label><input id="qz-name" name="name" required placeholder="John, MedTech Inc."></div>
+          <div><label for="qz-phone">Phone / WhatsApp</label><input id="qz-phone" name="phone" required placeholder="+1 ..."></div>
+          <div><label for="qz-device">Product and your answers</label><textarea name="device" id="qz-device" rows="4" maxlength="480" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 14px;font-size:14px;font-family:inherit;resize:vertical"></textarea></div>
           <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted)">
             <input type="checkbox" id="ag3" required style="margin-top:3px;width:auto;accent-color:var(--cyan)">
             <label for="ag3">I consent to the processing of my personal data in accordance with the <a href="/privacy/" style="color:var(--cyan)">Privacy Policy</a></label>
@@ -430,10 +432,14 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     return r;
   }
   document.getElementById('qz-go').addEventListener('click',function(){
-    var a={},ok=true;
-    ['q1','q2','q3','q4','q5','q6'].forEach(function(n){a[n]=val(n);if(!a[n])ok=false});
+    var a={},firstMissing=null;
+    ['q1','q2','q3','q4','q5','q6'].forEach(function(n){a[n]=val(n);if(!a[n]&&!firstMissing)firstMissing=n});
     var err=document.getElementById('qz-err');
-    if(!ok){err.style.display='block';return}
+    if(firstMissing){
+      err.style.display='block';
+      document.querySelector('#qz-form input[name='+firstMissing+']').focus();
+      return;
+    }
     err.style.display='none';
     var ol=document.getElementById('qz-steps');
     ol.innerHTML=steps(a).map(function(x){return '<li><b>'+esc(x[0])+'</b>'+esc(x[1])+'</li>'}).join('');
@@ -442,7 +448,8 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     document.getElementById('qz-device').value='Quick assessment. '+sum+(from?'. Source: '+from:'');
     var box=document.getElementById('qz-res');box.style.display='block';
     try{if(typeof window.ym==='function')window.ym(110085907,'reachGoal','quiz_done')}catch(e){}
-    box.scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('qz-result-title').focus({preventScroll:true});
+    box.scrollIntoView({behavior:'instant',block:'start'});
   });
 })();
 </script>
