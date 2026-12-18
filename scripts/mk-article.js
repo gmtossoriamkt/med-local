@@ -96,7 +96,7 @@ sub(/<meta property="og:description" content="[^"]*">/, '<meta property="og:desc
 sub(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + URL + '">', 'og:url');
 
 const article = { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: C.desc, url: URL,
-  datePublished: C.date + (C.editorial?'T08:00:00+03:00':'T00:00:00+03:00'), dateModified: C.date + (C.editorial?'T08:00:00+03:00':'T00:00:00+03:00'),
+  datePublished: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'), dateModified: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'),
   author: C.editorial ? { '@type':'Organization',name:'Инженерный центр',url:'https://med-local.ru/about/' } : { '@type': 'Person', name: 'А.-Т. Танделов', url: 'https://med-local.ru/about/' },
   publisher: { '@type': 'Organization', name: 'Инженерный центр', url: 'https://med-local.ru', logo: { '@type': 'ImageObject', url: 'https://med-local.ru/logo.svg' } },
   image: 'https://med-local.ru/og-image.png', inLanguage: 'ru', mainEntityOfPage: { '@type': 'WebPage', '@id': URL } };

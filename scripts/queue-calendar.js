@@ -1,5 +1,7 @@
 const base = 'https://med-local.ru/blog/';
 
+const releaseTime = slug => slug === 'pechat-implanta-versii' ? '06:42' : '08:00';
+
 function calendar(files, now, previous, history = {}) {
   const today = now.slice(0,10);
   const dates = new Set(), slugs = new Set();
@@ -20,7 +22,7 @@ function calendar(files, now, previous, history = {}) {
       published.push(item);
     } else waiting.push(item);
   }
-  if (waiting.length && waiting[0].date <= today && now.slice(11,16) >= '08:00' &&
+  if (waiting.length && waiting[0].date <= today && now.slice(11,16) >= releaseTime(waiting[0].slug) &&
       [1,2,3,4,5].includes(new Date(today).getUTCDay()) &&
       !published.some(item => item.date === today)) {
     published.push({...waiting[0], date:today});
@@ -28,6 +30,7 @@ function calendar(files, now, previous, history = {}) {
   return published;
 }
 module.exports = calendar;
+module.exports.releaseTime = releaseTime;
 if (require.main === module) {
   const assert = require('node:assert/strict');
   const files = ['2026-12-17-a.md','2026-12-18-b.md','2026-12-21-c.md'];
@@ -37,5 +40,10 @@ if (require.main === module) {
   assert.equal(calendar(files,'2026-12-19T09:00',first).length,1);
   assert.equal(calendar(files,'2026-12-21T09:00',first).length,2);
   assert.equal(calendar(files,'2026-12-21T10:00',first,{a:'2026-12-21'}).length,1);
+  const early = ['2026-12-18-pechat-implanta-versii.md','2026-12-21-next.md'];
+  assert.equal(calendar(early,'2026-12-18T06:42','').length,1);
+  const released = '<loc>'+base+'pechat-implanta-versii/</loc>';
+  assert.equal(calendar(early,'2026-12-18T08:07',released).length,1);
+  assert.equal(calendar(early,'2026-12-21T07:59',released).length,1);
   assert.throws(()=>calendar([...files,files[0]],'2026-12-21T10:00',''));
 }
