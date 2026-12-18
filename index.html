@@ -414,7 +414,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
       <div><label>Имя и компания</label><input name="name" required placeholder="Иван, ООО Медицина"></div>
       <div><label>Телефон</label><input name="phone" required placeholder="+7 ..."></div>
     </div>
-    <div><label>Изделие / задача</label><input name="device" placeholder="Тип изделия или задача"></div>
+    <div><label for="lead-device">Изделие / задача</label><textarea id="lead-device" name="device" rows="3" placeholder="Тип изделия или задача"></textarea></div>
     <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted)">
       <input type="checkbox" id="ag" required style="margin-top:3px;width:auto;accent-color:var(--cyan)">
       <label for="ag">Даю согласие на обработку персональных данных в соответствии с <a href="/privacy/" style="color:var(--cyan)">Политикой конфиденциальности</a></label>
@@ -487,6 +487,7 @@ function toggleMenu(){
 }
 </script>
 <script src="/lead-form.js"></script>
+<script src="/pricing-calculator.js" defer></script>
 <script src="/cookie-consent.js" defer></script>
 <script>
 (function(){
@@ -506,7 +507,7 @@ function toggleMenu(){
 <script>
 document.querySelectorAll('[data-home-project]').forEach(function(link){
   link.addEventListener('click',function(){
-    var field=document.querySelector('#lead input[name="device"]');
+    var field=document.querySelector('#lead [name="device"]');
     if(field && !field.value) field.value=link.dataset.homeProject;
   });
 });
