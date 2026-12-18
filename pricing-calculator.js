@@ -52,6 +52,7 @@
       document.getElementById('pr-n').textContent = 'Расчёт ориентировочный. Точная цифра определяется после брифинга.';
       link.href = '/?' + new URLSearchParams({ from: '/pricing/', estimate: values.join('.') }).toString() + '#lead';
       result.style.display = 'block';
+      document.getElementById('pr-status').textContent = document.getElementById('pr-h').textContent + '. ' + document.getElementById('pr-p').textContent + '.';
     }
     calculate.addEventListener('click', render);
     controls.forEach(function (control) {

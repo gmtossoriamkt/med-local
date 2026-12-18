@@ -220,6 +220,8 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
 .logo img{display:block;width:200px;height:48px;object-fit:contain}
 @media(max-width:768px){.logo img{width:170px;height:auto}}
 @media(max-width:374px){header .wrap.nav{padding-left:12px;padding-right:12px;gap:6px}header .logo img{width:112px}header .nav .btn.pri{padding:8px 10px;font-size:12.5px;line-height:1.2}}
+#calc :is(select, button, #pr-res a):focus-visible{outline:3px solid #0b645f;outline-offset:3px}
+#pr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 </style>
 <script type="application/ld+json">
 {
@@ -310,12 +312,13 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
   <h2 class="h-l" style="margin:14px 0 8px">Ballpark Estimate</h2>
   <div class="calc-box">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <div class="form-row"><label>Service</label><select id="p-s"><option value="loc">Production Localization</option><option value="rev">Reverse Engineering</option><option value="dev">Device Development</option><option value="prod">Production / Assembly</option><option value="reg">Registration</option><option value="full">Full Cycle</option></select></div>
-      <div class="form-row"><label>Product Type</label><select id="p-t"><option value="simple">Consumables / Simple Devices</option><option value="medium">Diagnostics / IVD</option><option value="complex">Electronic Device</option><option value="implant">Implant / Surgery</option></select></div>
-      <div class="form-row"><label>Risk Class</label><select id="p-r"><option value="1">Class 1</option><option value="2a">Class 2a</option><option value="2b">Class 2b</option><option value="3">Class 3</option></select></div>
-      <div class="form-row"><label>Project Stage</label><select id="p-st"><option value="idea">Idea / No Design Docs</option><option value="proto">Prototype / Partial Design Docs</option><option value="ready">Finished Device</option></select></div>
+      <div class="form-row"><label for="p-s">Service</label><select id="p-s"><option value="loc">Production Localization</option><option value="rev">Reverse Engineering</option><option value="dev">Device Development</option><option value="prod">Production / Assembly</option><option value="reg">Registration</option><option value="full">Full Cycle</option></select></div>
+      <div class="form-row"><label for="p-t">Product Type</label><select id="p-t"><option value="simple">Consumables / Simple Devices</option><option value="medium">Diagnostics / IVD</option><option value="complex">Electronic Device</option><option value="implant">Implant / Surgery</option></select></div>
+      <div class="form-row"><label for="p-r">Risk Class</label><select id="p-r"><option value="1">Class 1</option><option value="2a">Class 2a</option><option value="2b">Class 2b</option><option value="3">Class 3</option></select></div>
+      <div class="form-row"><label for="p-st">Project Stage</label><select id="p-st"><option value="idea">Idea / No Design Docs</option><option value="proto">Prototype / Partial Design Docs</option><option value="ready">Finished Device</option></select></div>
     </div>
-    <button class="btn pri" onclick="calcPr()" style="margin-top:8px">Calculate Estimate</button>
+    <button class="btn pri" type="button" aria-controls="pr-res" onclick="calcPr()" style="margin-top:8px">Calculate Estimate</button>
+    <p id="pr-status" role="status" aria-atomic="true"></p>
     <div id="pr-res" class="calc-result">
       <h4 id="pr-h"></h4>
       <p id="pr-p"></p>
@@ -337,6 +340,7 @@ function calcPr(){
   document.getElementById('pr-p').textContent='Estimated timeline: '+mo[s]+' months';
   document.getElementById('pr-n').textContent='This is an approximate estimate. The exact figure is determined after a briefing.';
   document.getElementById('pr-res').style.display='block';
+  document.getElementById('pr-status').textContent = document.getElementById('pr-h').textContent + '. ' + document.getElementById('pr-p').textContent + '.';
 }
 </script>
 <section class="sec"><div class="wrap"><span class="tag">Frequently asked questions</span><h2 class="h-l" style="margin:14px 0 24px">FAQ</h2><div style="border-bottom:1px solid var(--line);padding:18px 0"><h4 style="font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)">How much does medical device localization cost?</h4><p style="font-size:14px;color:var(--muted);margin:0;line-height:1.6">The cost depends on the device type and scope of work. An electronic device project that includes development and registration can cost RUB 5 million or more. A detailed quote follows a project briefing.</p></div><div style="border-bottom:1px solid var(--line);padding:18px 0"><h4 style="font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)">How much does medical device registration cost?</h4><p style="font-size:14px;color:var(--muted);margin:0;line-height:1.6">Class 1 device registration starts from RUB 700K, Class 2a from RUB 1M. The exact price depends on existing documentation and whether testing is required.</p></div></div></section>
