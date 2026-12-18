@@ -114,6 +114,14 @@ sub(/<h1 class="h-xl" style="margin:0 0 16px;max-width:760px">[\s\S]*?<\/h1>/, '
 sub(/<span>А\.-Т\. Танделов[^<]*<\/span>/, '<span>' + esc(byline.split(' · Опубликовано')[0]) + '</span>', 'byline');
 sub(/<time datetime="[^"]*">[^<]*<\/time>/, '<time datetime="' + C.date + '">Опубликовано: ' + C.dateRu + '</time>', 'time');
 
+
+if (C.editorial) {
+  // Keep the center's leadership separate from the article's author.
+  const metadata = /(<time datetime="[^"]*">[^<]*<\/time>\n[ \t]*<\/div>)/;
+  if (!metadata.test(t)) throw new Error('шаблон: не найден блок подписи статьи');
+  t = t.replace(metadata, '$1\n    <p data-gmt-leadership style="margin:8px 0 0;font-size:13px;color:var(--muted)">Генеральный директор ГМТ: <a href="/about/" style="color:var(--cyan);text-decoration:underline">Артемий-Татуш Танделов</a></p>');
+}
+
 const bStart = t.indexOf('<div class="article-body">');
 const bEnd = t.indexOf('    </div>\n  </div>\n</section>', bStart);
 if (bStart < 0 || bEnd < 0) throw new Error('границы article-body');
