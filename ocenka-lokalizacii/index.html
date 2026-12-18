@@ -366,6 +366,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
       <span class="tag">Результат</span>
       <h2 class="h-l">Предварительный маршрут</h2>
       <ol class="qz-steps" id="qz-steps"></ol>
+      <p id="qz-more" style="font-size:14px;margin:0 0 4px"></p>
       <h3 class="h-m" style="margin:22px 0 4px">Что подготовить для точной проверки</h3>
       <ul class="qz-list">
         <li>Описание изделия и регистрационное удостоверение (если есть).</li>
@@ -451,10 +452,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     var s=steps(a),ol=document.getElementById('qz-steps');
     ol.innerHTML=s.r.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+esc(x[1])+'</li>'}).join('');
     var box=document.getElementById('qz-res');
-    if(!document.getElementById('qz-more')){
-      var p=document.createElement('p');p.id='qz-more';p.style.cssText='font-size:14px;margin:0 0 4px';
-      p.innerHTML='Почитайте: '+s.extra.join(' · ');ol.parentNode.insertBefore(p,ol.nextSibling);
-    }
+    document.getElementById('qz-more').innerHTML='Почитайте: '+s.extra.join(' · ');
     var sum=['q1','q2','q3','q4','q5','q6'].map(function(n){return T[n]+': '+L[n][a[n]]}).join('; ');
     var from='';try{from=(new URLSearchParams(location.search).get('from')||'').replace(/[^a-zA-Z0-9_\-\/]/g,'').slice(0,80)}catch(e){}
     document.getElementById('qz-device').value='Экспресс-оценка. '+sum+(from?'. Источник: '+from:'');
