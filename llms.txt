@@ -22,9 +22,9 @@
 
 ## Блог (экспертные статьи)
 
-- [Как сдать отчёт в ГИСП до 1 июля](https://med-local.ru/blog/gisp-otchet/)
+- [Ежегодный отчёт в ГИСП по ПП № 719: сроки и подача](https://med-local.ru/blog/gisp-otchet/)
 - [Что делать при исключении из ГИСП](https://med-local.ru/blog/gisp-annulirovanie/)
-- [90 дней на спасение: уведомление об исключении из ГИСП](https://med-local.ru/blog/uvedomlenie-isklyuchenie/)
+- [Получили уведомление в ГИСП: как проверить статус записи](https://med-local.ru/blog/uvedomlenie-isklyuchenie/)
 - [Чек-лист ПП 719 для малого предприятия](https://med-local.ru/blog/pp719-checklist/)
 - [Расчёт адвалорной доли](https://med-local.ru/blog/advalornaya-dolya/)
 - [ПП 719 vs ПП 1875](https://med-local.ru/blog/pp719-vs-pp1875/)
