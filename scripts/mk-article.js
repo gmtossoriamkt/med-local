@@ -96,7 +96,7 @@ sub(/<meta property="og:description" content="[^"]*">/, '<meta property="og:desc
 sub(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + URL + '">', 'og:url');
 
 const article = { '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: C.desc, url: URL,
-  datePublished: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'), dateModified: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'),
+  datePublished: C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'), dateModified: C.updated ? C.updated + 'T00:00:00+03:00' : C.date + (C.editorial?'T'+(C.releaseTime || '08:00')+':00+03:00':'T00:00:00+03:00'),
   author: C.editorial ? { '@type':'Organization',name:'Инженерный центр',url:'https://med-local.ru/about/' } : { '@type': 'Person', name: 'А.-Т. Танделов', jobTitle: 'Генеральный директор ГМТ', url: 'https://med-local.ru/about/' },
   publisher: { '@type': 'Organization', name: 'Инженерный центр', url: 'https://med-local.ru', logo: { '@type': 'ImageObject', url: 'https://med-local.ru/logo.svg' } },
   image: 'https://med-local.ru/og-image.png', inLanguage: 'ru', mainEntityOfPage: { '@type': 'WebPage', '@id': URL } };
@@ -122,6 +122,13 @@ if (C.editorial) {
   t = t.replace(metadata, '$1\n    <p data-gmt-leadership style="margin:8px 0 0;font-size:13px;color:var(--muted)">Генеральный директор ГМТ: <a href="/about/" style="color:var(--cyan);text-decoration:underline">Артемий-Татуш Танделов</a></p>');
 }
 
+if (C.updated) {
+  const label = new Date(C.updated).toLocaleDateString('ru-RU',
+    {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(/\sг\.$/,'');
+  const published = /<time datetime="[^"]*">[^<]*<\/time>/;
+  if (!published.test(t)) throw Error('шаблон: не найдена дата публикации');
+  t = t.replace(published, '$&\n      <span aria-hidden="true">·</span>\n      <time datetime="' + C.updated + '">Обновлено: ' + label + '</time>');
+}
 const bStart = t.indexOf('<div class="article-body">');
 const bEnd = t.indexOf('    </div>\n  </div>\n</section>', bStart);
 if (bStart < 0 || bEnd < 0) throw new Error('границы article-body');
