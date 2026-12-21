@@ -5,6 +5,7 @@
   'use strict';
 
   var ENDPOINT = 'https://functions.yandexcloud.net/d4eb8i488l7s13qf16jd';
+  var REQUEST_TIMEOUT_MS = 30000;
   var EN = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var T = EN ? {
     sending: 'Sending...',
@@ -18,6 +19,7 @@
     links: [['/en/assessment/', 'Localization quick assessment'], ['/en/localization/', 'Localization of medical devices'], ['/en/pricing/', 'Pricing']],
     urgent: 'Urgent question? Call',
     errGeneric: 'Could not send the request. Please try again or write to info@med-local.ru.',
+    errTimeout: 'The server did not confirm your request. Your entries are still here. If you do not hear back, please try again or contact info@med-local.ru.',
     errMany: 'Too many requests. Please try again in a few minutes or write to info@med-local.ru.',
     errInvalid: 'Please check your name and phone number.',
     errConsent: 'Please confirm your consent to personal data processing.'
@@ -33,6 +35,7 @@
     links: [['/ocenka-lokalizacii/', 'Экспресс-оценка локализации'], ['/blog/advalornaya-dolya/', 'Адвалорная доля по ПП 719'], ['/blog/pp719-checklist/', 'Чек-лист экспертизы ТПП по ПП 719'], ['/blog/pp1875-vtoroy-lishniy/', '«Второй лишний» по ПП 1875']],
     urgent: 'Срочный вопрос? Позвоните',
     errGeneric: 'Не удалось отправить заявку. Попробуйте ещё раз или напишите на info@med-local.ru.',
+    errTimeout: 'Сервер не подтвердил получение заявки. Введённые данные остались в форме. Если не получите ответа, попробуйте ещё раз или напишите на info@med-local.ru.',
     errMany: 'Слишком много запросов. Попробуйте через несколько минут или напишите на info@med-local.ru.',
     errInvalid: 'Проверьте имя и номер телефона.',
     errConsent: 'Подтвердите согласие на обработку персональных данных.'
@@ -92,14 +95,28 @@
     btn.textContent = T.sending;
     btn.disabled = true;
 
-    fetch(ENDPOINT, {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var options = {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body: body.toString()
-    }).then(function (r) {
+    };
+    if (controller) options.signal = controller.signal;
+    var waitTimer;
+    var timeoutError = new Error('lead_request_timeout');
+    var timeout = new Promise(function (_, reject) {
+      waitTimer = setTimeout(function () {
+        reject(timeoutError);
+        if (controller) controller.abort();
+      }, REQUEST_TIMEOUT_MS);
+    });
+    var request = fetch(ENDPOINT, options).then(function (r) {
       return r.json().then(function (d) { return { status: r.status, data: d }; }, function () { return { status: r.status, data: {} }; });
-    }).then(function (res) {
-      if (res.status === 200 && res.data && res.data.ok) {
+    });
+
+    Promise.race([request, timeout]).then(function (res) {
+      clearTimeout(waitTimer);
+      if (res.status === 200 && res.data && res.data.ok === true) {
         try { if (typeof window.medLocalReachGoal === 'function') window.medLocalReachGoal('lead_submit'); } catch (e) { /* цель не критична */ }
         f.innerHTML = thanksHtml();
         try { f.setAttribute('data-lead-done', '1'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* не критично */ }
@@ -110,8 +127,9 @@
       } else {
         showError(f, btn, label, T.errGeneric);
       }
-    }).catch(function () {
-      showError(f, btn, label, T.errGeneric);
+    }).catch(function (err) {
+      clearTimeout(waitTimer);
+      showError(f, btn, label, err === timeoutError ? T.errTimeout : T.errGeneric);
     });
     return false;
   }
