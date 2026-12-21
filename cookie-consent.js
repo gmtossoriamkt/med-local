@@ -26,6 +26,12 @@
       return v && (v.v === 'granted' || v.v === 'denied') ? v.v : null;
     } catch (e) { return null; }
   }
+  // Read at event time: consent may have changed in another open tab.
+  window.medLocalReachGoal = function (name) {
+    if (read() !== 'granted' || typeof window.ym !== 'function') return;
+    try { window.ym(METRIKA_ID, 'reachGoal', name); } catch (e) { /* analytics is optional */ }
+  };
+
   function write(value) {
     try { localStorage.setItem(KEY, JSON.stringify({ v: value, t: new Date().toISOString() })); } catch (e) { /* без хранилища выбор не запомнится */ }
   }
