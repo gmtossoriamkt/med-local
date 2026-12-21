@@ -100,7 +100,7 @@
       return r.json().then(function (d) { return { status: r.status, data: d }; }, function () { return { status: r.status, data: {} }; });
     }).then(function (res) {
       if (res.status === 200 && res.data && res.data.ok) {
-        try { if (typeof window.ym === 'function') window.ym(110085907, 'reachGoal', 'lead_submit'); } catch (e) { /* цель не критична */ }
+        try { if (typeof window.medLocalReachGoal === 'function') window.medLocalReachGoal('lead_submit'); } catch (e) { /* цель не критична */ }
         f.innerHTML = thanksHtml();
         try { f.setAttribute('data-lead-done', '1'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* не критично */ }
       } else if (res.status === 429) {

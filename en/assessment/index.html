@@ -447,7 +447,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     var from='';try{from=(new URLSearchParams(location.search).get('from')||'').replace(/[^a-zA-Z0-9_\-\/]/g,'').slice(0,80)}catch(e){}
     document.getElementById('qz-device').value='Quick assessment. '+sum+(from?'. Source: '+from:'');
     var box=document.getElementById('qz-res');box.style.display='block';
-    try{if(typeof window.ym==='function')window.ym(110085907,'reachGoal','quiz_done')}catch(e){}
+    try{if(typeof window.medLocalReachGoal==='function')window.medLocalReachGoal('quiz_done')}catch(e){}
     document.getElementById('qz-result-title').focus({preventScroll:true});
     box.scrollIntoView({behavior:'instant',block:'start'});
   });
