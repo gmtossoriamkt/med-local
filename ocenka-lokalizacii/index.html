@@ -460,7 +460,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     var box=document.getElementById('qz-res');
     document.getElementById('qz-more').innerHTML='Почитайте: '+s.extra.join(' · ');
     var sum=['q1','q2','q3','q4','q5','q6'].map(function(n){return T[n]+': '+L[n][a[n]]}).join('; ');
-    var from='';try{from=(new URLSearchParams(location.search).get('from')||'').replace(/[^a-zA-Z0-9_\-\/]/g,'').slice(0,80)}catch(e){}
+    var from=typeof window.medLocalLeadSource==='function'?window.medLocalLeadSource():'';
     document.getElementById('qz-device').value='Экспресс-оценка. '+sum+(from?'. Источник: '+from:'');
     box.style.display='block';
     try{if(typeof window.medLocalReachGoal==='function')window.medLocalReachGoal('quiz_done')}catch(e){}
