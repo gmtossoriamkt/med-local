@@ -358,6 +358,36 @@ if (fs.existsSync('drafts')) {
   }
 }
 
+// Штатные ссылки from должны сохранять источник с опубликованных страниц.
+const vm = require('vm');
+const leadSourceScript = read('lead-form.js');
+function leadSourceFor(href, referrer) {
+  const sandbox = {
+    URL, URLSearchParams, location: new URL(href, ORIGIN), window: {},
+    document: { documentElement: { lang: 'ru' }, querySelectorAll: () => [], referrer }
+  };
+  vm.runInNewContext(leadSourceScript, sandbox);
+  return sandbox.window.medLocalLeadSource();
+}
+let sourceLinks = 0;
+for (const f of files) {
+  const ref = ORIGIN + '/' + f.replace(/\\/g, '/').replace(/index\.html$/, '');
+  for (const m of read(f).matchAll(/href="([^"]*[?][^"]*)"/g)) {
+    let u;
+    try { u = new URL(unent(m[1]), ORIGIN); } catch (_) { continue; }
+    if (u.origin !== ORIGIN || !u.searchParams.has('from')) continue;
+    const v = u.searchParams.get('from');
+    const expected = v === '/' ? '/' : '/' + v.replace(/^\//, '').replace(/\/$/, '') + '/';
+    const actual = leadSourceFor(u.href, ref);
+    sourceLinks++;
+    if (actual !== expected || !pageExists(expected)) err(f, 'from не соответствует штатной странице: ' + m[1]);
+  }
+}
+for (const invalid of ['/?from=https://example.invalid/', '/?from=/pricing/&from=/reverse/', '/?from=/unknown/', '/?from=blog/unknown']) {
+  if (leadSourceFor(invalid, '') !== '') err('lead-form.js', 'пропущен недопустимый from');
+}
+console.log('check-site: штатных переходов с источником ' + sourceLinks);
+
 // ---------- итог ----------
 console.log('check-site: страниц ' + files.length + ', JSON-LD ' + ldCount + ', таблиц ' + tableCount + ', страниц с FAQPage ' + faqPages + ', карточек ' + cardCount + ', URL в sitemap ' + smCount);
 if (warnings.length) {

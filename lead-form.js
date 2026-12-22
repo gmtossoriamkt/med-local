@@ -77,6 +77,35 @@
       '<p style="font-size:14px;margin:18px 0 0;color:var(--muted)">' + T.urgent + ' <a href="tel:+79853169104" style="color:var(--cyan);font-weight:700;white-space:nowrap">+7 985 316-91-04</a></p></div>';
   }
 
+  // В письме сохраняем адрес формы и только допустимый внутренний источник из штатных ссылок.
+  // Не передаём произвольную строку запроса (в ней могут быть посторонние данные).
+  function leadSource() {
+    try {
+      var raw = new URLSearchParams(location.search).getAll('from');
+      if (raw.length !== 1 || !raw[0] || raw[0].length > 100) return '';
+      var source = raw[0];
+      if (!/^\/?[a-z0-9_/-]*$/.test(source) || source.indexOf('//') !== -1) return '';
+      source = '/' + source.replace(/^\//, '').replace(/\/$/, '') + '/';
+      if (source === '//') source = '/';
+      var ordinary = ['/', '/analytics/', '/blog-archive/', '/development/', '/en/localization/',
+        '/en/pricing/', '/localization/', '/podtverzhdenie-proizvodstva/', '/pricing/',
+        '/production/', '/reverse/', '/cases/iha-test-rnimu/', '/cases/inspektirovanie-baihe-medical/',
+        '/cases/registraciya-lidkor/', '/cases/registraciya-master/'];
+      if (ordinary.indexOf(source) !== -1) return source;
+      // Для статей проверяем существующий вход из этой статьи, не добавляя referrer в письмо.
+      if (/^\/blog\/[a-z0-9_-]+\/$/.test(source) && document.referrer) {
+        var previous = new URL(document.referrer);
+        if (previous.origin === location.origin && previous.pathname === source) return source;
+      }
+    } catch (e) { /* при неизвестном источнике указываем только страницу формы */ }
+    return '';
+  }
+
+  function leadPage() {
+    var source = leadSource();
+    return location.pathname + (source ? '?from=' + source : '');
+  }
+
   function submitLead(f) {
     if (f.getAttribute('data-sending')) return false;
     var btn = f.querySelector('button[type=submit]');
@@ -86,7 +115,7 @@
     var body = new URLSearchParams();
     ['name', 'phone', 'device', 'email', 'website'].forEach(function (k) { body.set(k, field(f, k)); });
     body.set('consent', cb && cb.checked ? 'on' : '');
-    body.set('page', location.pathname + location.search);
+    body.set('page', leadPage());
     body.set('lang', EN ? 'en' : 'ru');
 
     var old = f.querySelector('[data-lead-error]');
@@ -147,6 +176,7 @@
     f.appendChild(h);
   });
 
+  window.medLocalLeadSource = leadSource;
   window.submitLead = submitLead;
   window.sendLead = submitLead;
 })();
