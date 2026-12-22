@@ -13,6 +13,7 @@
 ## Услуги
 
 - [Локализация медицинских изделий по ПП 719](https://med-local.ru/localization/)
+- [Подтверждение производства медицинских изделий по ПП 719](https://med-local.ru/podtverzhdenie-proizvodstva/)
 - [Законный реверс-инжиниринг МИ](https://med-local.ru/reverse/)
 - [Разработка медицинских приборов](https://med-local.ru/development/)
 - [Производство и контрактная сборка](https://med-local.ru/production/)
