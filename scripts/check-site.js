@@ -222,6 +222,10 @@ if (fs.existsSync('blog/index.html')) {
   const idx = read('blog/index.html');
   let rawCards = [];
   try { rawCards = blogCards.readAllCards(); } catch (e) { err('blog/index.html', e.message); }
+  if (!idx.includes('href="/blog-archive/"')) err('blog/index.html', 'нет прямой ссылки на полный архив');
+  if (!fs.existsSync(blogCards.ARCHIVE) || read(blogCards.ARCHIVE) !== blogCards.archiveHtml(rawCards)) {
+    err(blogCards.ARCHIVE, 'архив не соответствует опубликованным карточкам; выполните writeAllCards(readAllCards())');
+  }
   const cards = rawCards.map(c => ({
     url: (c.match(/href="(\/blog\/[^"]+)"/) || [])[1],
     noSlash: noSlash((c.match(/href="(\/blog\/[^"]+)"/) || [])[1] || ''),
