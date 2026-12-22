@@ -133,6 +133,15 @@ for (const f of files) {
     ldCount++;
     try { lds.push(JSON.parse(m[1])); } catch (e) { err(f, 'невалидный JSON-LD (' + e.message + ')'); }
   }
+  // У навигационной цепочки минимум два элемента; у статьи — ссылка на страницу автора.
+  for (const node of lds.flatMap(x => Array.isArray(x) ? x : (x?.['@graph'] || [x]))) {
+    if (node?.['@type'] === 'BreadcrumbList' && (!Array.isArray(node.itemListElement) || node.itemListElement.length < 2))
+      err(f, 'BreadcrumbList без двух элементов (на главной не нужен)');
+    if (['Article', 'TechArticle', 'BlogPosting'].includes(node?.['@type'])) {
+      const authors = Array.isArray(node.author) ? node.author : [node.author];
+      if (authors.some(a => !a?.url && !a?.sameAs)) err(f, 'у автора статьи нет идентифицирующей ссылки url/sameAs');
+    }
+  }
   // бренд: в title, og/twitter-тегах и JSON-LD не должно быть прежнего названия «Мед-Локал» (принято короткое «Инженерный центр»)
   const OLD_BRAND = /Мед[-\u2011 ]?Локал/i;
   const headBrand = [...h.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1])
