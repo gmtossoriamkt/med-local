@@ -33,24 +33,35 @@ test('server rejects unverified requests before mail, without transmitting form 
     return {status: 200, json: async () => ({status: 'ok', host: 'med-local.ru'})};
   };
   let source = 1;
-  async function req(data = {}, type = 'application/x-www-form-urlencoded', origin = 'https://med-local.ru') {
-    const fields = {name: 'synthetic fixture', phone: '70000000000', device: 'synthetic', email: 'fixture@example.invalid', website: '', consent: 'on', lang: 'ru', page: '/', ...data};
+  async function rawReq(fields, type = 'application/x-www-form-urlencoded', origin = 'https://med-local.ru') {
     const res = await handler({httpMethod:'POST', headers:{origin, 'content-type':type}, requestContext:{identity:{sourceIp:'192.0.2.'+source++}},body:type==='application/json'?JSON.stringify(fields):new URLSearchParams(fields).toString()});
     return [res.statusCode, JSON.parse(res.body)];
+  }
+  function req(data = {}, type = 'application/x-www-form-urlencoded', origin = 'https://med-local.ru') {
+    return rawReq({name: 'synthetic fixture', phone: '70000000000', device: 'synthetic', email: 'fixture@example.invalid', website: '', consent: 'on', lang: 'ru', page: '/', ...data}, type, origin);
   }
   async function rejected(data, code, err) { assert.deepEqual(await req(data), [code, {ok:false,error:err}]); }
   try {
     await rejected({}, 422, 'captcha_required');
     await rejected({'smart-token':' '}, 422, 'captcha_required');
     await rejected({'smart-token':'a'.repeat(8193)}, 422, 'captcha_required');
-    await rejected({name:'','smart-token':'unused'}, 422,'invalid');
-    await rejected({consent:'','smart-token':'unused'},422,'no_consent');
     await rejected({website:'bot','smart-token':'unused'},422,'invalid');
     assert.equal(calls,0);
     delete process.env.SMARTCAPTCHA_SECRET;
     await rejected({'smart-token':'unused'},503,'captcha_unavailable');
     assert.equal(calls,0);
     process.env.SMARTCAPTCHA_SECRET='fixture-secret-not-real';
+    // A positive verification cannot itself reach mail when required form data
+    // is missing; an absent/invalid contact or consent still fails.
+    await rejected({name:'','smart-token':'fixture-bad-contact'},422,'invalid');
+    await rejected({consent:'','smart-token':'fixture-no-consent'},422,'no_consent');
+    mode='failed';
+    const beforeOnly=calls;
+    assert.deepEqual(await rawReq({'smart-token':'fixture-only-reject'}),[422,{ok:false,error:'captcha_failed'}]);
+    mode='ok';
+    assert.deepEqual(await rawReq({'smart-token':'fixture-only-ok'}),[422,{ok:false,error:'invalid'}]);
+    assert.equal(calls,beforeOnly+2);
+    assert.equal(logs.filter(x=>x.includes('DRY_RUN, письмо не отправлено')).length,0);
     for (const [m, code, err] of [
       ['failed',422,'captcha_failed'], ['wrong-host',422,'captcha_failed'],
       ['empty-host',503,'captcha_unavailable'], ['network',503,'captcha_unavailable'],
@@ -74,14 +85,23 @@ test('server rejects unverified requests before mail, without transmitting form 
     const beforeOptional=calls;
     assert.deepEqual(await req(),[200,{ok:true}]);
     assert.equal(calls,beforeOptional);
-    await rejected({'smart-token':''},422,'captcha_required');
+    assert.deepEqual(await rawReq({}),[422,{ok:false,error:'invalid'}]);
     assert.equal(calls,beforeOptional);
+    mode='failed';
+    assert.deepEqual(await rawReq({'smart-token':'fixture-optional-only-reject'}),[422,{ok:false,error:'captcha_failed'}]);
+    mode='ok';
+    assert.deepEqual(await rawReq({'smart-token':'fixture-optional-only-ok'}),[422,{ok:false,error:'invalid'}]);
+    // Only the preceding full legacy request reached the dry-run mail branch.
+    assert.equal(logs.filter(x=>x.includes('DRY_RUN, письмо не отправлено')).length,3);
+    const afterOnly=calls;
+    await rejected({'smart-token':''},422,'captcha_required');
+    assert.equal(calls,afterOnly);
     mode='failed';
     await rejected({'smart-token':'fixture-optional-reject'},422,'captcha_failed');
     mode='ok';
     assert.deepEqual(await req({'smart-token':'fixture-optional-once'}),[200,{ok:true}]);
     await rejected({'smart-token':'fixture-optional-once'},422,'captcha_failed');
-    assert.equal(calls,beforeOptional+3);
+    assert.equal(calls,afterOnly+3);
     delete process.env.SMARTCAPTCHA_SECRET;
     await rejected({'smart-token':'fixture-optional-no-secret'},503,'captcha_unavailable');
     assert.deepEqual(await req(),[200,{ok:true}]);
