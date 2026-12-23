@@ -19,6 +19,7 @@
  *   DRY_RUN=1             не отправлять письмо (для проверки)
  *   SMTP_INSECURE=1       не проверять сертификат SMTP (только для локальных тестов)
  *   SMARTCAPTCHA_REQUIRED=1  требовать проверку (по умолчанию выключено)
+ *   SMARTCAPTCHA_OPTIONAL=1  проверять переданный токен, без токена прежний маршрут (этап перехода)
  *   SMARTCAPTCHA_SECRET      серверный ключ, только в секретах функции
  */
 const tls = require('tls');
@@ -44,6 +45,7 @@ function cfg() {
     dry: env.DRY_RUN === '1',
     insecure: env.SMTP_INSECURE === '1',
     captchaRequired: env.SMARTCAPTCHA_REQUIRED === '1',
+    captchaOptional: env.SMARTCAPTCHA_OPTIONAL === '1',
     captchaSecret: env.SMARTCAPTCHA_SECRET || '',
   };
 }
@@ -250,7 +252,7 @@ module.exports.handler = async function handler(event) {
   if (!name || digits < 6 || digits > 18) { log('invalid'); return reply(422, { ok: false, error: 'invalid' }, origin, c.allowed); }
   if (!consent) { log('no_consent'); return reply(422, { ok: false, error: 'no_consent' }, origin, c.allowed); }
 
-  if (c.captchaRequired) {
+  if (c.captchaRequired || (c.captchaOptional && Object.hasOwn(data, 'smart-token'))) {
     const error = await validateCaptcha(data['smart-token'], origin, c.captchaSecret);
     if (error) {
       log(error);

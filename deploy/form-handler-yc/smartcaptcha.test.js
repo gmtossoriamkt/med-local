@@ -9,7 +9,7 @@ const {handler} = require('./index.js');
 // No network, no real form data. A one-use token is represented by mock state.
 test('server rejects unverified requests before mail, without transmitting form fields', async () => {
   const origEnv = process.env, origFetch = global.fetch, origConnect = tls.connect, origLog = console.log;
-  process.env = {...process.env, DRY_RUN: '1', SMARTCAPTCHA_REQUIRED: '1', SMARTCAPTCHA_SECRET: 'fixture-secret-not-real', RATE_LIMIT: '100', ALLOWED_ORIGINS: 'https://med-local.ru,https://www.med-local.ru'};
+  process.env = {...process.env, DRY_RUN: '1', SMARTCAPTCHA_REQUIRED: '1', SMARTCAPTCHA_OPTIONAL: '0', SMARTCAPTCHA_SECRET: 'fixture-secret-not-real', RATE_LIMIT: '100', ALLOWED_ORIGINS: 'https://med-local.ru,https://www.med-local.ru'};
   let calls = 0, logs = [], mode = 'ok', used = new Set(), smtp = 0;
   console.log = (...args) => logs.push(args.join(' '));
   tls.connect = () => { smtp++; throw Error('real SMTP forbidden'); };
@@ -67,15 +67,38 @@ test('server rejects unverified requests before mail, without transmitting form 
     // Matching a permitted but different origin is insufficient.
     const wrongOrigin = await req({'smart-token':'fixture-origin'},'application/json','https://www.med-local.ru');
     assert.deepEqual(wrongOrigin,[422,{ok:false,error:'captcha_failed'}]);
+    // Transitional optional stage: missing tokens stay compatible with old clients,
+    // supplied tokens (including an empty value) must still pass strict validation.
+    delete process.env.SMARTCAPTCHA_REQUIRED;
+    process.env.SMARTCAPTCHA_OPTIONAL='1';
+    const beforeOptional=calls;
+    assert.deepEqual(await req(),[200,{ok:true}]);
+    assert.equal(calls,beforeOptional);
+    await rejected({'smart-token':''},422,'captcha_required');
+    assert.equal(calls,beforeOptional);
+    mode='failed';
+    await rejected({'smart-token':'fixture-optional-reject'},422,'captcha_failed');
+    mode='ok';
+    assert.deepEqual(await req({'smart-token':'fixture-optional-once'}),[200,{ok:true}]);
+    await rejected({'smart-token':'fixture-optional-once'},422,'captcha_failed');
+    assert.equal(calls,beforeOptional+3);
+    delete process.env.SMARTCAPTCHA_SECRET;
+    await rejected({'smart-token':'fixture-optional-no-secret'},503,'captcha_unavailable');
+    assert.deepEqual(await req(),[200,{ok:true}]);
+    process.env.SMARTCAPTCHA_SECRET='fixture-secret-not-real';
+    process.env.SMARTCAPTCHA_REQUIRED='1';
+    await rejected({},422,'captcha_required'); // Required takes precedence.
     // Off is backward compatible; no CAPTCHA request, synthetic dry run only.
     const before=calls;
     delete process.env.SMARTCAPTCHA_REQUIRED;
+    delete process.env.SMARTCAPTCHA_OPTIONAL;
     delete process.env.SMARTCAPTCHA_SECRET;
     assert.deepEqual(await req(),[200,{ok:true}]);
+    assert.deepEqual(await req({'smart-token':'ignored-off-mode'}),[200,{ok:true}]);
     assert.equal(calls,before);
     const inspect = logs.join('\n');
     assert(!inspect.includes('fixture-secret-not-real') && !inspect.includes('fixture-once'));
-    assert.equal(logs.filter(x=>x.includes('DRY_RUN, письмо не отправлено')).length,3);
+    assert.equal(logs.filter(x=>x.includes('DRY_RUN, письмо не отправлено')).length,7);
     assert.equal(smtp,0);
   } finally { process.env=origEnv; global.fetch=origFetch; tls.connect=origConnect; console.log=origLog; }
 });
