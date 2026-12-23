@@ -240,6 +240,14 @@ module.exports.handler = async function handler(event) {
 
   if (clean(data.website, 200)) { log('honeypot'); return reply(422, { ok: false, error: 'invalid' }, origin, c.allowed); }
 
+  if (c.captchaRequired || (c.captchaOptional && Object.hasOwn(data, 'smart-token'))) {
+    const error = await validateCaptcha(data['smart-token'], origin, c.captchaSecret);
+    if (error) {
+      log(error);
+      return reply(error === 'captcha_unavailable' ? 503 : 422, { ok: false, error }, origin, c.allowed);
+    }
+  }
+
   const name = clean(data.name, 200);
   const phone = clean(data.phone, 50);
   const device = clean(data.device, 500);
@@ -251,15 +259,6 @@ module.exports.handler = async function handler(event) {
 
   if (!name || digits < 6 || digits > 18) { log('invalid'); return reply(422, { ok: false, error: 'invalid' }, origin, c.allowed); }
   if (!consent) { log('no_consent'); return reply(422, { ok: false, error: 'no_consent' }, origin, c.allowed); }
-
-  if (c.captchaRequired || (c.captchaOptional && Object.hasOwn(data, 'smart-token'))) {
-    const error = await validateCaptcha(data['smart-token'], origin, c.captchaSecret);
-    if (error) {
-      log(error);
-      return reply(error === 'captcha_unavailable' ? 503 : 422, { ok: false, error }, origin, c.allowed);
-    }
-  }
-
 
   const text = [
     'Заявка с сайта med-local.ru',
