@@ -6,8 +6,8 @@
 
   var ENDPOINT = 'https://functions.yandexcloud.net/d4eb8i488l7s13qf16jd';
   var REQUEST_TIMEOUT_MS = 30000;
-  // Ключ клиента публичный. Пустое значение отключает виджет. Активировать только по инструкции deploy/form-handler-yc/README.md.
-  var SMARTCAPTCHA_SITE_KEY = '';
+  // Публичный ключ клиента. Выкладку согласовать с готовностью сервера по инструкции deploy/form-handler-yc/README.md.
+  var SMARTCAPTCHA_SITE_KEY = 'ysc1_rAzqR4cTnaGJ8DQRrbMtXnDZbRwWkQJbGZAVrBh0ba59ad9b';
   var CAPTCHA_TIMEOUT_MS = 120000;
   var EN = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var T = EN ? {

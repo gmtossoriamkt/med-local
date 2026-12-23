@@ -84,7 +84,7 @@ test('server rejects unverified requests before mail, without transmitting form 
 // widget API never reaches the provider. Real widget/device checks remain a staging gate.
 function fixture(active, lang='ru') {
   const js=fs.readFileSync(require('node:path').join(__dirname,'../../lead-form.js'),'utf8')
-    .replace("var SMARTCAPTCHA_SITE_KEY = '';",active?"var SMARTCAPTCHA_SITE_KEY = 'fixture-only';":"var SMARTCAPTCHA_SITE_KEY = '';");
+    .replace(/var SMARTCAPTCHA_SITE_KEY = '[^']*';/,active?"var SMARTCAPTCHA_SITE_KEY = 'fixture-only';":"var SMARTCAPTCHA_SITE_KEY = '';");
   function element(tag) {
     return { tag, children:[], attrs:{}, parentNode:null, textContent:'', style:{},
       setAttribute(k,v) {this.attrs[k]=v;}, getAttribute(k){return this.attrs[k]||null;}, removeAttribute(k){delete this.attrs[k];},
