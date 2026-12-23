@@ -18,6 +18,9 @@
  *   RATE_LIMIT            заявок с одного IP за 10 минут на один экземпляр функции; по умолчанию 5
  *   DRY_RUN=1             не отправлять письмо (для проверки)
  *   SMTP_INSECURE=1       не проверять сертификат SMTP (только для локальных тестов)
+ *   SMARTCAPTCHA_REQUIRED=1  требовать проверку (по умолчанию выключено)
+ *   SMARTCAPTCHA_OPTIONAL=1  проверять переданный токен, без токена прежний маршрут (этап перехода)
+ *   SMARTCAPTCHA_SECRET      серверный ключ, только в секретах функции
  */
 const tls = require('tls');
 
@@ -41,6 +44,9 @@ function cfg() {
     rateLimit: Number(env.RATE_LIMIT) || 5,
     dry: env.DRY_RUN === '1',
     insecure: env.SMTP_INSECURE === '1',
+    captchaRequired: env.SMARTCAPTCHA_REQUIRED === '1',
+    captchaOptional: env.SMARTCAPTCHA_OPTIONAL === '1',
+    captchaSecret: env.SMARTCAPTCHA_SECRET || '',
   };
 }
 
@@ -70,6 +76,36 @@ function reply(status, body, origin, allowed) {
     headers.Vary = 'Origin';
   }
   return { statusCode: status, headers, body: JSON.stringify(body) };
+}
+
+/* SmartCaptcha: токен одноразовый. Проверяем до SMTP, не передаём поля заявки или IP.
+ * Непустой host из ответа должен совпасть с точным разрешённым Origin запроса. */
+async function validateCaptcha(token, origin, secret) {
+  if (!secret) return 'captcha_unavailable';
+  if (typeof token !== 'string' || token.length === 0 || token.length > 8192 || token !== token.trim()) {
+    return 'captcha_required';
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const resp = await fetch('https://smartcaptcha.cloud.yandex.ru/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, token }).toString(),
+      signal: controller.signal,
+      redirect: 'error',
+    });
+    if (resp.status !== 200) return 'captcha_unavailable';
+    const result = await resp.json();
+    if (result && result.status === 'failed') return 'captcha_failed';
+    if (!result || result.status !== 'ok') return 'captcha_unavailable';
+    if (typeof result.host !== 'string' || !result.host) return 'captcha_unavailable';
+    return result.host === new URL(origin).host ? '' : 'captcha_failed';
+  } catch (_) {
+    return 'captcha_unavailable';
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /* ---------- SMTP поверх TLS (порт 465), без зависимостей ---------- */
@@ -202,7 +238,7 @@ module.exports.handler = async function handler(event) {
     return reply(415, { ok: false, error: 'unsupported' }, origin, c.allowed);
   }
 
-  if (clean(data.website, 200)) { log('honeypot'); return reply(200, { ok: true }, origin, c.allowed); }
+  if (clean(data.website, 200)) { log('honeypot'); return reply(422, { ok: false, error: 'invalid' }, origin, c.allowed); }
 
   const name = clean(data.name, 200);
   const phone = clean(data.phone, 50);
@@ -215,6 +251,15 @@ module.exports.handler = async function handler(event) {
 
   if (!name || digits < 6 || digits > 18) { log('invalid'); return reply(422, { ok: false, error: 'invalid' }, origin, c.allowed); }
   if (!consent) { log('no_consent'); return reply(422, { ok: false, error: 'no_consent' }, origin, c.allowed); }
+
+  if (c.captchaRequired || (c.captchaOptional && Object.hasOwn(data, 'smart-token'))) {
+    const error = await validateCaptcha(data['smart-token'], origin, c.captchaSecret);
+    if (error) {
+      log(error);
+      return reply(error === 'captcha_unavailable' ? 503 : 422, { ok: false, error }, origin, c.allowed);
+    }
+  }
+
 
   const text = [
     'Заявка с сайта med-local.ru',

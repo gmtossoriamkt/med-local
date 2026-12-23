@@ -6,9 +6,16 @@
 
   var ENDPOINT = 'https://functions.yandexcloud.net/d4eb8i488l7s13qf16jd';
   var REQUEST_TIMEOUT_MS = 30000;
+  // Публичный ключ клиента. Выкладку согласовать с готовностью сервера по инструкции deploy/form-handler-yc/README.md.
+  var SMARTCAPTCHA_SITE_KEY = 'ysc1_rAzqR4cTnaGJ8DQRrbMtXnDZbRwWkQJbGZAVrBh0ba59ad9b';
+  var CAPTCHA_TIMEOUT_MS = 120000;
   var EN = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var T = EN ? {
     sending: 'Sending...',
+    verifying: 'Verifying...',
+    captchaNotice: 'Yandex SmartCaptcha processes device data to prevent spam. A verification task may appear when you submit. ',
+    captchaLink: 'Data processing notice',
+    errCaptcha: 'Verification was not completed. Your entries are still here. Try again, reload the page if needed, or write to info@med-local.ru.',
     okTitle: 'Request received!',
     okText: 'We will contact you within one business day.',
     nextTitle: 'What happens next',
@@ -25,6 +32,10 @@
     errConsent: 'Please confirm your consent to personal data processing.'
   } : {
     sending: 'Отправляем...',
+    verifying: 'Проверяем...',
+    captchaNotice: 'Сервис Yandex SmartCaptcha обрабатывает технические данные устройства для защиты от спама. При отправке может появиться проверочное задание. ',
+    captchaLink: 'Уведомление об обработке данных',
+    errCaptcha: 'Не удалось пройти проверку. Введённые данные остались в форме. Попробуйте ещё раз, при необходимости обновите страницу, или напишите на info@med-local.ru.',
     okTitle: 'Заявка принята!',
     okText: 'Мы свяжемся с вами в течение одного рабочего дня.',
     nextTitle: 'Что будет дальше',
@@ -106,23 +117,146 @@
     return location.pathname + (source ? '?from=' + source : '');
   }
 
+  var captchaLoading = null;
+  function loadCaptcha() {
+    if (window.smartCaptcha) return Promise.resolve(window.smartCaptcha);
+    if (captchaLoading) return captchaLoading;
+    captchaLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      var settled = false;
+      var timer = setTimeout(function () { finish(false); }, 15000);
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok && window.smartCaptcha) {
+          resolve(window.smartCaptcha);
+        } else {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(new Error('captcha_load_failed'));
+        }
+      }
+      window.medLocalSmartCaptchaLoaded = function () { finish(true); };
+      script.src = 'https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=medLocalSmartCaptchaLoaded';
+      script.async = true;
+      script.referrerPolicy = 'origin';
+      script.onerror = function () { finish(false); };
+      document.head.appendChild(script);
+    }).catch(function (err) {
+      captchaLoading = null;
+      throw err;
+    });
+    return captchaLoading;
+  }
+
+  // Отдельный экземпляр виджета и одноразовый токен на попытку. Поздний
+  // callback уже завершившейся попытки игнорируется, токен не хранится.
+  function captchaToken(f) {
+    return loadCaptcha().then(function (api) {
+      return new Promise(function (resolve, reject) {
+        var done = false, widget, executing = false;
+        var container = document.createElement('div');
+        var notice = f.querySelector('[data-lead-captcha-notice]');
+        if (notice && notice.parentNode) notice.parentNode.insertBefore(container, notice.nextSibling);
+        else f.appendChild(container);
+        var timer = setTimeout(function () { finish(''); }, CAPTCHA_TIMEOUT_MS);
+        function finish(token) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (widget !== undefined) {
+            try { api.destroy(widget); } catch (_) { /* скрываем контейнер ниже */ }
+          }
+          if (container.parentNode) container.parentNode.removeChild(container);
+          if (typeof token === 'string' && token) resolve(token);
+          else reject(new Error('captcha_incomplete'));
+        }
+        function callback(token) {
+          if (executing) finish(token);
+        }
+        try {
+          widget = api.render(container, {
+            sitekey: SMARTCAPTCHA_SITE_KEY,
+            invisible: true,
+            hl: EN ? 'en' : 'ru',
+            callback: callback
+          });
+          if (widget === undefined || widget === null) throw new Error('captcha_render_failed');
+          api.subscribe(widget, 'network-error', function () { finish(''); });
+          api.subscribe(widget, 'javascript-error', function () { finish(''); });
+          api.subscribe(widget, 'token-expired', function () { finish(''); });
+          executing = true;
+          api.execute(widget);
+        } catch (_) { finish(''); }
+      });
+    });
+  }
+
+  function captchaNotice(f) {
+    if (!SMARTCAPTCHA_SITE_KEY || f.querySelector('[data-lead-captcha-notice]')) return;
+    var p = document.createElement('p');
+    p.setAttribute('data-lead-captcha-notice', '');
+    p.style.cssText = 'font-size:12px;line-height:1.5;margin:8px 0';
+    p.appendChild(document.createTextNode(T.captchaNotice));
+    var a = document.createElement('a');
+    a.textContent = T.captchaLink;
+    a.href = 'https://yandex.ru/legal/smartcaptcha_notice/';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    p.appendChild(a);
+    var btn = f.querySelector('button[type=submit]');
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(p, btn);
+    else f.appendChild(p);
+  }
+
   function submitLead(f) {
     if (f.getAttribute('data-sending')) return false;
     var btn = f.querySelector('button[type=submit]');
     var label = btn.textContent;
     var cb = f.querySelector('input[type=checkbox]');
 
+    var old = f.querySelector('[data-lead-error]');
+    if (old) old.parentNode.removeChild(old);
+    f.setAttribute('data-sending', '1');
+    btn.disabled = true;
+
+    if (!SMARTCAPTCHA_SITE_KEY) {
+      sendRequest(f, btn, label, '');
+      return false;
+    }
+    // Не загружаем сторонний виджет без отмеченного согласия формы.
+    if (!cb || !cb.checked) {
+      showError(f, btn, label, T.errConsent);
+      return false;
+    }
+    captchaNotice(f);
+    btn.textContent = T.verifying;
+    captchaToken(f).then(function (token) {
+      // Клиент мог изменить поля или отозвать согласие во время проверки.
+      var currentConsent = f.querySelector('input[type=checkbox]');
+      if (!currentConsent || !currentConsent.checked) {
+        showError(f, btn, label, T.errConsent);
+        return;
+      }
+      if (typeof f.checkValidity === 'function' && !f.checkValidity()) {
+        showError(f, btn, label, T.errInvalid);
+        if (typeof f.reportValidity === 'function') f.reportValidity();
+        return;
+      }
+      sendRequest(f, btn, label, token);
+    }).catch(function () { showError(f, btn, label, T.errCaptcha); });
+    return false;
+  }
+
+  function sendRequest(f, btn, label, token) {
+    var cb = f.querySelector('input[type=checkbox]');
     var body = new URLSearchParams();
     ['name', 'phone', 'device', 'email', 'website'].forEach(function (k) { body.set(k, field(f, k)); });
     body.set('consent', cb && cb.checked ? 'on' : '');
     body.set('page', leadPage());
     body.set('lang', EN ? 'en' : 'ru');
-
-    var old = f.querySelector('[data-lead-error]');
-    if (old) old.parentNode.removeChild(old);
-    f.setAttribute('data-sending', '1');
+    if (token) body.set('smart-token', token);
     btn.textContent = T.sending;
-    btn.disabled = true;
 
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var options = {
@@ -151,6 +285,8 @@
         try { f.setAttribute('data-lead-done', '1'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* не критично */ }
       } else if (res.status === 429) {
         showError(f, btn, label, T.errMany);
+      } else if (res.data && ['captcha_required', 'captcha_failed', 'captcha_unavailable'].indexOf(res.data.error) !== -1) {
+        showError(f, btn, label, T.errCaptcha);
       } else if (res.status === 422) {
         showError(f, btn, label, res.data && res.data.error === 'no_consent' ? T.errConsent : T.errInvalid);
       } else {
@@ -165,6 +301,7 @@
 
   // Скрытое поле-ловушка для ботов: человек его не видит и не заполняет.
   Array.prototype.forEach.call(document.querySelectorAll('form.frm'), function (f) {
+    captchaNotice(f);
     if (f.elements.website) return;
     var h = document.createElement('input');
     h.type = 'text';
