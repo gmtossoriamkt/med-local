@@ -51,6 +51,33 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copy(ROOT, '');
 
+// Не заставляем читателя открывать почтовый клиент: в блоках с mailto
+// добавляем прямую ссылку на защищённую форму, сохраняя e-mail с темой.
+// Преобразование выполняется только в dist после выпуска очереди, поэтому
+// охватывает как архивные, так и новые статьи без изменения текста/дат.
+let articleLeads = 0;
+for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true })) {
+  if (!ent.isDirectory() || !/^[a-z0-9_-]+$/.test(ent.name)) continue;
+  const file = path.join(OUT, 'blog', ent.name, 'index.html');
+  if (!fs.existsSync(file)) continue;
+  const original = fs.readFileSync(file, 'utf8');
+  const source = '/blog/' + ent.name + '/';
+  const block = /<div class="article-cta">[\s\S]*?<\/div>/g;
+  const mail = /<a class="btn pri" href="(mailto:info@med-local\.ru\?subject=[^"]+)">([^<]+)<\/a>/g;
+  const result = original.replace(block, html => {
+    if (/href="[^"]*#lead"/.test(html)) return html;
+    return html.replace(mail, (_, href) => {
+      if (source.length > 100) throw Error('Слишком длинный источник заявки: ' + source);
+      articleLeads++;
+      return '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">' +
+        '<a class="btn pri" data-article-lead href="/?from=' + source + '#lead" referrerpolicy="same-origin">Оставить заявку</a>' +
+        '<a href="' + href + '" style="color:#fff;font-size:14px;text-decoration:underline">Написать на e-mail</a></span>';
+    });
+  });
+  if (result !== original) fs.writeFileSync(file, result);
+}
+console.log('build-dist: добавлено переходов к форме из статей: ' + articleLeads);
+
 // Обязательные файлы: без них деплой не должен считаться успешным
 const need = ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'video.mp4'];
 const miss = need.filter(f => !fs.existsSync(path.join(OUT, f)));
