@@ -54,6 +54,30 @@ copy(ROOT, '');
 // Link the existing form labels and enable a phone keypad on mobile.
 require('./lead-form-dist.js')(OUT);
 
+// Сохраняем проверяемое направление или статью и при входе через постоянную
+// кнопку в шапке/меню, а не только при клике на CTA внутри основного текста.
+// Источник фиксирован в ссылке; существующий lead-form.js валидирует его.
+let headerLeads = 0;
+function contextualHeader(html, source) {
+  if (source.length > 100 || !/^\/[a-z0-9_/-]+\/$/.test(source)) throw Error('Недопустимый источник заявки: ' + source);
+  const target = '/?from=' + source + '#lead';
+  return html
+    .replace(/<a class="btn pri" href="\/#lead">Оценить проект<\/a>/, () => {
+      headerLeads++;
+      return '<a class="btn pri" href="' + target + '" referrerpolicy="same-origin">Оценить проект</a>';
+    })
+    .replace(/<a href="\/#lead" class="btn pri" onclick="toggleMenu\(\)">Оценить проект<\/a>/, () => {
+      headerLeads++;
+      return '<a href="' + target + '" class="btn pri" referrerpolicy="same-origin" onclick="toggleMenu()">Оценить проект</a>';
+    });
+}
+for (const route of ['localization', 'development', 'reverse', 'production', 'podtverzhdenie-proizvodstva', 'analytics']) {
+  const file = path.join(OUT, route, 'index.html');
+  const html = fs.readFileSync(file, 'utf8');
+  const updated = contextualHeader(html, '/' + route + '/');
+  if (updated !== html) fs.writeFileSync(file, updated);
+}
+
 // Не заставляем читателя открывать почтовый клиент: в блоках с mailto
 // добавляем прямую ссылку на защищённую форму, сохраняя e-mail с темой.
 // Преобразование выполняется только в dist после выпуска очереди, поэтому
@@ -67,7 +91,7 @@ for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true }
   const source = '/blog/' + ent.name + '/';
   const block = /<div class="article-cta">[\s\S]*?<\/div>/g;
   const mail = /<a class="btn pri" href="(mailto:info@med-local\.ru\?subject=[^"]+)">([^<]+)<\/a>/g;
-  const result = original.replace(block, html => {
+  const result = contextualHeader(original, source).replace(block, html => {
     if (/href="[^"]*#lead"/.test(html)) return html;
     return html.replace(mail, (_, href) => {
       if (source.length > 100) throw Error('Слишком длинный источник заявки: ' + source);
@@ -80,6 +104,7 @@ for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true }
   if (result !== original) fs.writeFileSync(file, result);
 }
 console.log('build-dist: добавлено переходов к форме из статей: ' + articleLeads);
+console.log('build-dist: контекстных ссылок шапки и меню: ' + headerLeads);
 
 // Обязательные файлы: без них деплой не должен считаться успешным
 const need = ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'video.mp4'];
