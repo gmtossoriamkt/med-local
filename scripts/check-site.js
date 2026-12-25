@@ -388,6 +388,47 @@ for (const invalid of ['/?from=https://example.invalid/', '/?from=/pricing/&from
 }
 console.log('check-site: штатных переходов с источником ' + sourceLinks);
 
+// Fixed service topics are offered only on the central lead form. The existing
+// source validator, not arbitrary query text, chooses the topic.
+const contextScript = read('lead-context.js');
+function contextFor(href, initial = '', referrer = '') {
+  let described = 'original-hint';
+  let hint;
+  const field = {
+    value: initial,
+    insertAdjacentElement: (_, el) => { hint = el; },
+    getAttribute: () => described,
+    setAttribute: (_, v) => { described = v; }
+  };
+  const sandbox = {
+    URL, URLSearchParams, location: new URL(href, ORIGIN),
+    window: {medLocalLeadSource: () => leadSourceFor(href, referrer)},
+    document: {querySelector: () => field, createElement: () => ({style:{}})}
+  };
+  vm.runInNewContext(contextScript, sandbox);
+  return {value:field.value, hint, described};
+}
+for (const [source, title] of [
+  ['/localization/', 'Локализация медицинского изделия'],
+  ['/development/', 'Разработка медицинского изделия'],
+  ['/reverse/', 'Реверс-инжиниринг медицинского изделия'],
+  ['/production/', 'Подготовка производства медицинского изделия'],
+  ['/podtverzhdenie-proizvodstva/', 'Подтверждение производства по ПП № 719'],
+  ['/analytics/', 'Аналитика рынка медицинских изделий']
+]) {
+  const href = '/?from=' + source + '#lead';
+  const v = contextFor(href);
+  if (v.value !== 'Направление: ' + title || !v.hint || v.described !== 'original-hint lead-context-hint')
+    err('lead-context.js', 'не подставлена известная редактируемая тема ' + source);
+  if (contextFor(href, 'Текст клиента').value !== 'Текст клиента') err('lead-context.js', 'заменён текст клиента');
+}
+for (const href of ['/#lead', '/?from=/unknown/#lead', '/?from=/localization/&from=/development/#lead',
+  '/?from=/pricing/&estimate=1.2.3.4#lead', '/?from=/localization/', '/en/?from=/localization/#lead',
+  '/?from=/blog/nanorobot-smeta-niokr/#lead']) {
+  if (contextFor(href).value !== '') err('lead-context.js', 'лишнее предзаполнение ' + href);
+}
+
+
 // ---------- итог ----------
 console.log('check-site: страниц ' + files.length + ', JSON-LD ' + ldCount + ', таблиц ' + tableCount + ', страниц с FAQPage ' + faqPages + ', карточек ' + cardCount + ', URL в sitemap ' + smCount);
 if (warnings.length) {
