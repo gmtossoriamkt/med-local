@@ -51,6 +51,9 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copy(ROOT, '');
 
+// Link the existing form labels and enable a phone keypad on mobile.
+require('./lead-form-dist.js')(OUT);
+
 // Не заставляем читателя открывать почтовый клиент: в блоках с mailto
 // добавляем прямую ссылку на защищённую форму, сохраняя e-mail с темой.
 // Преобразование выполняется только в dist после выпуска очереди, поэтому
