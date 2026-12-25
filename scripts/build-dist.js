@@ -53,6 +53,25 @@ copy(ROOT, '');
 
 // Link the existing form labels and enable a phone keypad on mobile.
 require('./lead-form-dist.js')(OUT);
+// Общий клавиатурный интерфейс меню для всех выпущенных страниц и очереди.
+let accessibleMenus = 0;
+(function addMenuScript(dir) {
+  for (const ent of fs.readdirSync(dir, {withFileTypes: true})) {
+    const file = path.join(dir, ent.name);
+    if (ent.isDirectory()) addMenuScript(file);
+    else if (ent.isFile() && ent.name.endsWith('.html')) {
+      const html = fs.readFileSync(file, 'utf8');
+      if (!html.includes('id="mob-menu"') || !html.includes('id="burger"')) continue;
+      if (!html.includes('src="/menu-a11y.js"')) {
+        if (!html.includes('</body>')) throw Error('Нет закрывающего body: ' + file);
+        fs.writeFileSync(file, html.replace('</body>', '<script defer src="/menu-a11y.js"></script>\n</body>'));
+      }
+      accessibleMenus++;
+    }
+  }
+})(OUT);
+console.log('build-dist: доступных меню: ' + accessibleMenus);
+
 
 // Сохраняем проверяемое направление или статью и при входе через постоянную
 // кнопку в шапке/меню, а не только при клике на CTA внутри основного текста.
