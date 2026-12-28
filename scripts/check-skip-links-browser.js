@@ -14,7 +14,7 @@ async function main(){
    await page.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
     if(req.method()==='POST'){posts++;return route.abort();}
-    if(req.method()!=='GET'||url.origin!==origin||!/^\/[a-z0-9_./-]+$/i.test(url.pathname)||url.pathname.includes('..'))return route.abort();
+    if(req.method()!=='GET'||url.origin!==origin||!/^\/[a-z0-9_./-]*$/i.test(url.pathname)||url.pathname.includes('..'))return route.abort();
     const file='dist'+url.pathname+(url.pathname.endsWith('/')?'index.html':'');
     return fs.existsSync(file)?route.fulfill({path:file}):route.abort();
    });
