@@ -20,6 +20,7 @@ jobs:
         run: node scripts/check-site.js
       - name: build-dist
         run: node scripts/build-dist.js
+      - run: node scripts/check-skip-links.js
       - name: Проверка dist
         run: |
           test -f dist/404.html && test -f dist/index.html
@@ -31,3 +32,4 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-queue-page.js "$RUNNER_TEMP/pages" --preview
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-en-conversion-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-archive-search-browser.js
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-skip-links-browser.js
