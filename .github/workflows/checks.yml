@@ -37,3 +37,4 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-market-brief-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-article-metadata-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-contact-max-browser.js
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-en-assessment-entry-browser.js
