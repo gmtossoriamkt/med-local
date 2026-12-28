@@ -24,3 +24,6 @@
 .skip-link{position:fixed;top:-100vh;left:max(8px,env(safe-area-inset-left));z-index:1000;max-width:calc(100vw - 16px);padding:10px 14px;background:#fff;color:#19212e;border:2px solid #0b645f;border-radius:8px;font-size:16px;font-weight:700;line-height:1.4;text-decoration:underline}
 .skip-link:focus{top:max(8px,env(safe-area-inset-top));outline:3px solid #0b645f;outline-offset:3px}
 main[data-skip-target]{scroll-margin-top:115px}
+
+/* A wrapped article byline has no orphan publication-date dot on phones. */
+@media(max-width:767px){.article-publication-separator{display:none!important}}

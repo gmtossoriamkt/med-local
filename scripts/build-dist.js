@@ -103,6 +103,7 @@ for (const route of ['localization', 'development', 'reverse', 'production', 'po
 // Преобразование выполняется только в dist после выпуска очереди, поэтому
 // охватывает как архивные, так и новые статьи без изменения текста/дат.
 let articleLeads = 0;
+let articleDateSeparators = 0;
 for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true })) {
   if (!ent.isDirectory() || !/^[a-z0-9_-]+$/.test(ent.name)) continue;
   const file = path.join(OUT, 'blog', ent.name, 'index.html');
@@ -121,9 +122,16 @@ for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true }
         '<a href="' + href + '" style="color:#fff;font-size:14px;text-decoration:underline">Написать на e-mail</a></span>';
     });
   });
-  if (result !== original) fs.writeFileSync(file, result);
+  // Only the standalone publication-date separator in the article header.
+  // The author text and any subsequent updated-date separator remain unchanged.
+  const withDateClass = result.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>\s*<div\b[^>]*>\s*<span\b[^>]*>[^<]*<\/span>\s*)<span>\s*·\s*<\/span>(\s*<time\b[^>]*>\s*Опубликовано:)/, (_, before, after) => {
+    articleDateSeparators++;
+    return before + '<span class="article-publication-separator">·</span>' + after;
+  });
+  if (withDateClass !== original) fs.writeFileSync(file, withDateClass);
 }
 console.log('build-dist: добавлено переходов к форме из статей: ' + articleLeads);
+console.log('build-dist: отмечено разделителей даты публикации: ' + articleDateSeparators);
 console.log('build-dist: контекстных ссылок шапки и меню: ' + headerLeads);
 
 // Обязательные файлы: без них деплой не должен считаться успешным

@@ -21,6 +21,7 @@ jobs:
       - name: build-dist
         run: node scripts/build-dist.js
       - run: node scripts/check-skip-links.js
+      - run: node scripts/check-article-metadata.js
       - name: Проверка dist
         run: |
           test -f dist/404.html && test -f dist/index.html
@@ -34,3 +35,4 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-archive-search-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-skip-links-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-market-brief-browser.js
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-article-metadata-browser.js
