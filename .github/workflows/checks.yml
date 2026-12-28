@@ -22,6 +22,7 @@ jobs:
         run: node scripts/build-dist.js
       - run: node scripts/check-skip-links.js
       - run: node scripts/check-article-metadata.js
+      - run: node scripts/check-article-tables.js
       - name: Проверка dist
         run: |
           test -f dist/404.html && test -f dist/index.html
@@ -39,3 +40,4 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-contact-max-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-en-assessment-entry-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-specialist-routing-browser.js
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-article-tables-browser.js
