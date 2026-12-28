@@ -98,6 +98,17 @@ h1{font-size:clamp(27px,5vw,45px);line-height:1.18;margin:20px 0 12px}p{max-widt
 ol{background:white;padding:12px 24px 12px 46px;border:1px solid #d8e0e6;border-radius:12px;margin:24px 0}
 li{padding:12px 0;border-bottom:1px solid #e4e8ed;overflow-wrap:anywhere}li:last-child{border:0}.date{display:block;font-size:13px;color:#526174;margin-top:4px}
 .cta{display:inline-block;background:#ff693c;color:#19212e;padding:12px 20px;font-weight:700;border-radius:9px}
+.archive-search{max-width:720px;background:#fff;border:1px solid #d8e0e6;border-radius:12px;padding:16px;margin:20px 0}
+.archive-search label{display:block;font-weight:700;margin-bottom:8px}
+.archive-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.archive-search input,.archive-search button{font:inherit;border:1px solid #9caab6;border-radius:8px;min-height:44px;padding:8px 12px}
+.archive-search input{width:100%;min-width:0;background:#fff;color:#19212e}
+.archive-search button{background:#eaf2f6;color:#155e75;font-weight:700;cursor:pointer}
+.archive-search :is(input,button):focus-visible{outline:3px solid #155e75;outline-offset:3px}
+.archive-search p{font-size:14px;color:#526174;margin:10px 0 0}
+#archive-empty{background:#fff;border:1px solid #d8e0e6;border-radius:12px;padding:16px;margin:24px 0}
+@media(max-width:420px){.archive-search-row{grid-template-columns:1fr}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -107,12 +118,23 @@ li{padding:12px 0;border-bottom:1px solid #e4e8ed;overflow-wrap:anywhere}li:last
 <h1>Архив всех статей Инженерного центра</h1>
 <p>Материалы по локализации, регистрации и разработке медицинских изделий, подтверждению производства и закупкам. Статьи расположены от новых к ранним. Для просмотра по рубрикам вернитесь в <a href="/blog/">базу знаний</a>.</p>
 <p>Опубликовано материалов: ${cards.length}.</p>
-<ol>
+<div class="archive-search" role="search" aria-label="Поиск в архиве" id="archive-search" hidden>
+  <label for="archive-query">Найти статью в архиве</label>
+  <div class="archive-search-row">
+    <input type="search" id="archive-query" aria-controls="archive-list" aria-describedby="archive-search-help" placeholder="Например: ПП 719, регистрация" autocomplete="off">
+    <button type="button" id="archive-clear">Сбросить</button>
+  </div>
+  <p id="archive-search-help">Поиск по заголовкам и датам публикации. Запрос обрабатывается только в вашем браузере.</p>
+  <p id="archive-status" role="status" aria-atomic="true"></p>
+</div>
+<p id="archive-empty" hidden>По этому запросу ничего не найдено. Измените слова или сбросьте поиск.</p>
+<ol id="archive-list">
 ${entries}
 </ol>
 <p>Нужна помощь с вашим проектом? <a class="cta" href="/?from=/blog-archive/#lead">Обсудить задачу</a></p>
 </main>
 <footer><div class="wrap"><a href="/contacts/">Контакты Инженерного центра</a> · <a href="/privacy/">Политика конфиденциальности</a></div></footer>
+<script src="/archive-search.js" defer></script>
 </body>
 </html>
 `;
