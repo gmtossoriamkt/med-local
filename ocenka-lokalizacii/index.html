@@ -382,6 +382,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
       <div class="qz-form">
         <h3 class="h-m">Проверим ваше изделие по существу</h3>
         <p style="font-size:14px;color:var(--muted);margin:0 0 16px">Оставьте контакты: специалист проверит позицию ПП 719 для вашего изделия и ответит в течение одного рабочего дня. Ваши ответы ниже уйдут вместе с заявкой, их можно изменить.</p>
+        <p id="qz-edit-note" role="status" hidden style="font-size:13.5px;line-height:1.55;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff">Текст вашей заявки сохранён. Перед отправкой сверьте его с новым маршрутом.</p>
         <form class="frm" method="post" onsubmit="return submitLead(this)">
           <div><label for="qz-name">Имя и компания</label><input id="qz-name" name="name" required placeholder="Иван, ООО Медицина"></div>
           <div><label for="qz-phone">Телефон</label><input id="qz-phone" name="phone" required placeholder="+7 ..."></div>
@@ -407,6 +408,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     q6:{yes:'есть',no:'нет',unknown:'не знаю'}
   };
   var T={q1:'Изделие',q2:'РУ',q3:'Коды',q4:'Производство',q5:'Цель',q6:'Запись в ГИСП'};
+  var lastGeneratedSummary=null;
   function val(n){var e=document.querySelector('input[name='+n+']:checked');return e?e.value:''}
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function steps(a){
@@ -461,7 +463,13 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     document.getElementById('qz-more').innerHTML='Почитайте: '+s.extra.join(' · ');
     var sum=['q1','q2','q3','q4','q5','q6'].map(function(n){return T[n]+': '+L[n][a[n]]}).join('; ');
     var from=typeof window.medLocalLeadSource==='function'?window.medLocalLeadSource():'';
-    document.getElementById('qz-device').value='Экспресс-оценка. '+sum+(from?'. Источник: '+from:'');
+    var device=document.getElementById('qz-device'), note=document.getElementById('qz-edit-note');
+    var nextSummary='Экспресс-оценка. '+sum+(from?'. Источник: '+from:'');
+    // A new calculation may update an untouched automatic summary, never
+    // overwrite a user's edited (or intentionally cleared) request text.
+    var untouched=lastGeneratedSummary===null?device.value==='':device.value===lastGeneratedSummary;
+    if(untouched){device.value=nextSummary;lastGeneratedSummary=nextSummary;note.hidden=true;}
+    else{note.hidden=false;}
     box.style.display='block';
     try{if(typeof window.medLocalReachGoal==='function')window.medLocalReachGoal('quiz_done')}catch(e){}
     document.getElementById('qz-result-title').focus({preventScroll:true});
