@@ -14,6 +14,7 @@ jobs:
           node-version: 22
       - run: node scripts/queue-calendar.js
       - run: node scripts/queue.js --preview-all
+      - run: node scripts/check-en-pricing.js
       - name: check-site
         run: node scripts/check-site.js
       - name: build-dist
@@ -27,3 +28,4 @@ jobs:
           node scripts/queue-urls.js /dev/null | head -1 > "$RUNNER_TEMP/pages"
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-queue-page.js "$RUNNER_TEMP/pages" --preview
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-en-conversion-browser.js
