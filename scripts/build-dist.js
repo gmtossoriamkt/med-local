@@ -71,6 +71,7 @@ let accessibleMenus = 0;
   }
 })(OUT);
 console.log('build-dist: доступных меню: ' + accessibleMenus);
+require('./skip-link-dist.js')(OUT);
 
 
 // Сохраняем проверяемое направление или статью и при входе через постоянную

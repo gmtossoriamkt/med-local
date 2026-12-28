@@ -27,12 +27,16 @@ li{padding:12px 0;border-bottom:1px solid #e4e8ed;overflow-wrap:anywhere}li:last
 #archive-empty{background:#fff;border:1px solid #d8e0e6;border-radius:12px;padding:16px;margin:24px 0}
 @media(max-width:420px){.archive-search-row{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+.skip-link{position:fixed;top:-100vh;left:8px;z-index:1000;max-width:calc(100vw - 16px);padding:10px 14px;background:#fff;color:#19212e;border:2px solid #155e75;border-radius:8px;font-weight:700}
+.skip-link:focus{top:8px;outline:3px solid #155e75;outline-offset:3px}
+main[data-skip-target]{scroll-margin-top:16px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
 <header><div class="wrap"><a href="/"><img src="/logo-full.svg" alt="Инженерный центр" width="200" height="48"></a>
 <nav aria-label="Навигация"><a href="/">Главная</a><a href="/blog/">База знаний</a><a href="/contacts/">Контакты</a></nav></div></header>
-<main class="wrap">
+<main class="wrap" id="main-content" tabindex="-1" data-skip-target>
 <h1>Архив всех статей Инженерного центра</h1>
 <p>Материалы по локализации, регистрации и разработке медицинских изделий, подтверждению производства и закупкам. Статьи расположены от новых к ранним. Для просмотра по рубрикам вернитесь в <a href="/blog/">базу знаний</a>.</p>
 <p>Опубликовано материалов: 100.</p>

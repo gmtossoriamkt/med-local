@@ -19,3 +19,8 @@
 #mob-menu .mob-menu-contact-social>a{color:var(--muted);font-size:13px;text-decoration:none}
 #mob-menu .mob-menu-cta{flex-shrink:0;padding:12px 24px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 #mob-menu .mob-menu-cta .btn{width:100%;justify-content:center;text-align:center;margin-top:0!important}
+
+/* Native first keyboard stop; hidden off-screen until focus. */
+.skip-link{position:fixed;top:-100vh;left:max(8px,env(safe-area-inset-left));z-index:1000;max-width:calc(100vw - 16px);padding:10px 14px;background:#fff;color:#19212e;border:2px solid #0b645f;border-radius:8px;font-size:16px;font-weight:700;line-height:1.4;text-decoration:underline}
+.skip-link:focus{top:max(8px,env(safe-area-inset-top));outline:3px solid #0b645f;outline-offset:3px}
+main[data-skip-target]{scroll-margin-top:115px}
