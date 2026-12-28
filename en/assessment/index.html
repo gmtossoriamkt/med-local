@@ -381,6 +381,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
       <div class="qz-form">
         <h3 class="h-m">Let us check your product in detail</h3>
         <p style="font-size:14px;color:var(--muted);margin:0 0 16px">Leave your contacts: a specialist will check the Decree 719 position for your device and reply within one business day. The answers below will be sent with the request and you can edit them.</p>
+        <p id="qz-edit-note" role="status" hidden style="font-size:13.5px;line-height:1.55;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff">Your request text has been kept. Before sending it, check that it matches the new route.</p>
         <form class="frm" onsubmit="return sendLead(this)" method="post">
           <div><label for="qz-name">Name & Company</label><input id="qz-name" name="name" required placeholder="John, MedTech Inc."></div>
           <div><label for="qz-phone">Phone / WhatsApp</label><input id="qz-phone" name="phone" required placeholder="+1 ..."></div>
@@ -407,6 +408,7 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     q6:{yes:'yes',no:'no',unknown:"don't know"}
   };
   var T={q1:'Product',q2:'Registration',q3:'Codes',q4:'Production',q5:'Goal',q6:'GISP entry'};
+  var lastGeneratedSummary=null;
   function val(n){var e=document.querySelector('input[name='+n+']:checked');return e?e.value:''}
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function steps(a){
@@ -454,7 +456,13 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
     ol.innerHTML=steps(a).map(function(x){return '<li><b>'+esc(x[0])+'</b>'+esc(x[1])+'</li>'}).join('');
     var sum=['q1','q2','q3','q4','q5','q6'].map(function(n){return T[n]+': '+L[n][a[n]]}).join('; ');
     var from=typeof window.medLocalLeadSource==='function'?window.medLocalLeadSource():'';
-    document.getElementById('qz-device').value='Quick assessment. '+sum+(from?'. Source: '+from:'');
+    var device=document.getElementById('qz-device'), note=document.getElementById('qz-edit-note');
+    var nextSummary='Quick assessment. '+sum+(from?'. Source: '+from:'');
+    // A new calculation may update an untouched automatic summary, never
+    // overwrite a user's edited (or intentionally cleared) request text.
+    var untouched=lastGeneratedSummary===null?device.value==='':device.value===lastGeneratedSummary;
+    if(untouched){device.value=nextSummary;lastGeneratedSummary=nextSummary;note.hidden=true;}
+    else{note.hidden=false;}
     var box=document.getElementById('qz-res');box.style.display='block';
     try{if(typeof window.medLocalReachGoal==='function')window.medLocalReachGoal('quiz_done')}catch(e){}
     document.getElementById('qz-result-title').focus({preventScroll:true});

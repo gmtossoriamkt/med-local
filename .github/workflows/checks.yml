@@ -41,3 +41,4 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-en-assessment-entry-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-specialist-routing-browser.js
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-article-tables-browser.js
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node scripts/check-assessment-edit-preservation-browser.js
