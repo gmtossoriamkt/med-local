@@ -104,6 +104,7 @@ for (const route of ['localization', 'development', 'reverse', 'production', 'po
 // охватывает как архивные, так и новые статьи без изменения текста/дат.
 let articleLeads = 0;
 let articleDateSeparators = 0;
+let articleTableRegions = 0;
 for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true })) {
   if (!ent.isDirectory() || !/^[a-z0-9_-]+$/.test(ent.name)) continue;
   const file = path.join(OUT, 'blog', ent.name, 'index.html');
@@ -128,10 +129,24 @@ for (const ent of fs.readdirSync(path.join(OUT, 'blog'), { withFileTypes: true }
     articleDateSeparators++;
     return before + '<span class="article-publication-separator">·</span>' + after;
   });
-  if (withDateClass !== original) fs.writeFileSync(file, withDateClass);
+  // The wrapper is the single scrollable region; keep every table cell and
+  // existing author-supplied accessible label intact.
+  let tableNumber = 0;
+  const withTableRegions = withDateClass.replace(/<div\b([^>]*\bstyle="overflow-x:auto"[^>]*)>(\s*<table\b)/g, (_, attrs, table) => {
+    tableNumber++;
+    articleTableRegions++;
+    if (!/\bclass=/.test(attrs)) attrs += ' class="article-table-scroll"';
+    else attrs = attrs.replace(/\bclass="([^"]*)"/, (_, classes) => 'class="' + classes + ' article-table-scroll"');
+    if (!/\brole=/.test(attrs)) attrs += ' role="region"';
+    if (!/\baria-label=/.test(attrs) && !/\baria-labelledby=/.test(attrs)) attrs += ' aria-label="Таблица ' + tableNumber + ' — горизонтальная прокрутка при необходимости"';
+    if (!/\btabindex=/.test(attrs)) attrs += ' tabindex="0"';
+    return '<div' + attrs + '>' + table;
+  });
+  if (withTableRegions !== original) fs.writeFileSync(file, withTableRegions);
 }
 console.log('build-dist: добавлено переходов к форме из статей: ' + articleLeads);
 console.log('build-dist: отмечено разделителей даты публикации: ' + articleDateSeparators);
+console.log('build-dist: доступных областей таблиц: ' + articleTableRegions);
 console.log('build-dist: контекстных ссылок шапки и меню: ' + headerLeads);
 
 // Обязательные файлы: без них деплой не должен считаться успешным
