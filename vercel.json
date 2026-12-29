@@ -1,0 +1,30 @@
+{
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/blog/multipleksny-proryv",
+      "destination": "/blog/pcr-panely-pp1875-vtoroy-lishniy",
+      "statusCode": 301
+    },
+    {
+      "source": "/drafts/:path*",
+      "destination": "/blog",
+      "statusCode": 302
+    }
+  ],
+  "headers": [
+    {
+      "source": "/blog/_cards/:file*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, follow" }
+      ]
+    },
+    {
+      "source": "/fonts/:file*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+      ]
+    }
+  ]
+}

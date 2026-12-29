@@ -1,0 +1,11 @@
+drafts/
+CLAUDE.md
+README.md
+scripts/
+.githooks/
+dist/
+deploy/
+.github/
+content-plan.csv
+factcheck/
+.claude/
