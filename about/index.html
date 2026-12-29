@@ -299,6 +299,22 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://med-local.ru/"}, {"@type": "ListItem", "position": 2, "name": "О центре", "item": "https://med-local.ru/about/"}]}
 </script>
 <link rel="stylesheet" href="/mob-menu.css">
+<style>
+.slides-viewer{position:relative;scroll-margin-top:115px}
+.slide-stage{position:relative;border-radius:16px;overflow:hidden;background:#1C232E;box-shadow:0 20px 60px -20px rgba(28,35,46,.4)}
+.slide-stage>img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.slide-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#1C232E;border:1px solid #ccd4dc;cursor:pointer;font-size:24px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.2);line-height:1}
+#slide-prev{left:12px}#slide-next{right:12px}
+.slide-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#1C232E;color:#fff;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;font-family:var(--mono)}
+.slide-picker{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:600;color:var(--ink)}
+.slide-picker select{min-height:44px;max-width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #9aa9b7;border-radius:8px;padding:8px 12px}
+.slide-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.slide-thumb{padding:3px;min-width:0;min-height:44px;background:#fff;border:2px solid transparent;border-radius:8px;cursor:pointer}
+.slide-thumb[aria-pressed="true"]{border-color:#1A7A6E;box-shadow:0 0 0 1px #1A7A6E}
+.slide-preview{display:block;width:100%;aspect-ratio:16/9;background-image:url('/images/slides/slide-previews.webp');background-size:400% 600%;background-repeat:no-repeat;background-color:#E5E8ED;border-radius:4px}
+.slides-viewer button:focus-visible,.slides-viewer select:focus-visible{outline:3px solid #265B92;outline-offset:2px}
+@media(max-width:600px){.slide-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}.slide-count{bottom:8px}}
+</style>
 </head>
 <body>
 <div class="mob-menu" id="mob-menu" onclick="if(event.target===event.currentTarget)toggleMenu()"><button class="mob-close" onclick="toggleMenu()" aria-label="Закрыть меню" style="position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));background:none;border:none;cursor:pointer;padding:10px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav class="mob-menu-links" aria-label="Основная навигация"><details class="mob-nav-group" name="mob-nav-groups"><summary>Услуги</summary><div class="mob-submenu"><a href="/localization/"><span>Локализация</span><span class="mob-sublink-note">От анализа изделия до российского производства</span></a><a href="/reverse/"><span>Реверс-инжиниринг</span><span class="mob-sublink-note">Функциональный анализ и независимая разработка</span></a><a href="/development/"><span>Разработка</span><span class="mob-sublink-note">Электроника, ПО, корпус и прототип</span></a><a href="/production/"><span>Производство</span><span class="mob-sublink-note">Запуск линии и серийный выпуск</span></a><a href="/registration/"><span>Регистрация</span><span class="mob-sublink-note">Росздравнадзор и регистрация ЕАЭС</span></a><a href="/analytics/"><span>Аналитика</span><span class="mob-sublink-note">Рынок, реестры и экономика проекта</span></a><a href="/ocenka-lokalizacii/"><span>Экспресс-оценка</span><span class="mob-sublink-note">Предварительный маршрут локализации</span></a></div></details><a href="/cases/"><span>Кейсы</span></a><details class="mob-nav-group" name="mob-nav-groups"><summary>База знаний</summary><div class="mob-submenu"><a href="/blog/"><span>Статьи</span></a><a href="https://biblioteka.med-local.ru/"><span>Библиотека</span></a><a href="/glossary/"><span>Глоссарий</span></a></div></details><a href="/about/" class="on"><span>О центре</span></a><a href="/pricing/"><span>Стоимость</span></a><a href="/contacts/"><span>Контакты</span></a><div class="mob-lang-switch"><a href="#" class="active" onclick="toggleMenu()">RU</a><a href="/en/about/">EN</a></div></nav><div class="mob-menu-contact"><a href="tel:+79853169104">+7 985 316-91-04</a><a href="mailto:info@med-local.ru">info@med-local.ru</a><div class="mob-menu-contact-social"><a href="https://t.me/tandelovtat" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://max.ru/u/f9LHodD0cOLDvyS7TfGCuqMQTcuMpF-2LxGuF5nNyXHgZFoFnYUC0KjLnaQ" target="_blank" rel="noopener noreferrer">MAX</a></div></div><div class="mob-menu-cta" onclick="if(event.target===event.currentTarget)toggleMenu()"><a href="/#lead" class="btn pri" onclick="toggleMenu()">Оценить проект</a></div></div>
@@ -347,94 +363,112 @@ footer .fine{margin-top:34px;padding-top:18px;border-top:1px solid #313B4A;font-
   <h2 class="h-l" style="margin:14px 0 8px">Инженерный центр локализации медицинских изделий</h2>
   <p class="lead" style="margin-bottom:24px">23 слайда о структуре, команде, услугах и кейсах</p>
 
-  <div id="slides-viewer" style="position:relative;user-select:none">
-    <!-- Слайд -->
-    <div style="position:relative;border-radius:16px;overflow:hidden;background:#1C232E;box-shadow:0 20px 60px -20px rgba(28,35,46,.4)">
-      <img loading="lazy" id="slide-img" src="/images/slides/slide-01.jpg" alt="Слайд 1 из 23"
-        style="width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover">
-      <!-- Кнопки поверх слайда -->
-      <button onclick="prevSlide()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:.15s" onmouseover="this.style.background='#fff'" onmouseout="this.style.background='rgba(255,255,255,.85)'">‹</button>
-      <button onclick="nextSlide()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:.15s" onmouseover="this.style.background='#fff'" onmouseout="this.style.background='rgba(255,255,255,.85)'">›</button>
-      <!-- Счётчик -->
-      <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(28,35,46,.75);color:#fff;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;font-family:var(--mono)">
-        <span id="slide-counter">1 / 23</span>
-      </div>
+  <div id="slides-viewer" class="slides-viewer" role="region" aria-label="Презентация Инженерного центра">
+    <div class="slide-stage">
+      <img loading="lazy" decoding="async" id="slide-img" src="/images/slides/slide-01.jpg" width="1441" height="810" alt="Слайд 1 из 23">
+      <button type="button" id="slide-prev" class="slide-arrow" aria-label="Предыдущий слайд">‹</button>
+      <button type="button" id="slide-next" class="slide-arrow" aria-label="Следующий слайд">›</button>
+      <div class="slide-count"><span id="slide-counter" role="status" aria-live="polite">1 / 23</span></div>
     </div>
-
-    <!-- Точки-навигаторы -->
-    <div id="slide-dots" style="display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap"></div>
-
-    <!-- Миниатюры (10 за раз) -->
-    <div id="slide-thumbs" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px"></div>
+    <div class="slide-picker">
+      <label for="slide-select">Перейти к слайду</label>
+      <select id="slide-select" aria-controls="slide-img">
+        <option value="1">1 из 23</option>
+        <option value="2">2 из 23</option>
+        <option value="3">3 из 23</option>
+        <option value="4">4 из 23</option>
+        <option value="5">5 из 23</option>
+        <option value="6">6 из 23</option>
+        <option value="7">7 из 23</option>
+        <option value="8">8 из 23</option>
+        <option value="9">9 из 23</option>
+        <option value="10">10 из 23</option>
+        <option value="11">11 из 23</option>
+        <option value="12">12 из 23</option>
+        <option value="13">13 из 23</option>
+        <option value="14">14 из 23</option>
+        <option value="15">15 из 23</option>
+        <option value="16">16 из 23</option>
+        <option value="17">17 из 23</option>
+        <option value="18">18 из 23</option>
+        <option value="19">19 из 23</option>
+        <option value="20">20 из 23</option>
+        <option value="21">21 из 23</option>
+        <option value="22">22 из 23</option>
+        <option value="23">23 из 23</option>
+      </select>
+    </div>
+    <div id="slide-thumbs" class="slide-thumbs" role="group" aria-label="Миниатюры слайдов"></div>
   </div>
 
   <script>
   (function(){
-    var cur = 1, total = 23;
-    var img = document.getElementById('slide-img');
-    var counter = document.getElementById('slide-counter');
-    var dots = document.getElementById('slide-dots');
-    var thumbs = document.getElementById('slide-thumbs');
-
-    // Создаём точки
-    for(var i=1;i<=total;i++){
-      (function(n){
-        var d = document.createElement('button');
-        d.style.cssText='width:8px;height:8px;border-radius:50%;border:none;cursor:pointer;transition:.2s;padding:0;background:'+(n===1?'var(--cyan)':'var(--line)');
-        d.onclick=function(){goTo(n);};
-        dots.appendChild(d);
-      })(i);
-    }
-
-    // Создаём миниатюры (показываем 10 вокруг текущего)
-    function updateThumbs(){
-      thumbs.innerHTML='';
-      var start = Math.max(1, cur-4);
-      var end = Math.min(total, start+9);
-      if(end-start<9) start=Math.max(1,end-9);
+    'use strict';
+    var cur=1,total=23;
+    var viewer=document.getElementById('slides-viewer');
+    var img=document.getElementById('slide-img');
+    var counter=document.getElementById('slide-counter');
+    var select=document.getElementById('slide-select');
+    var thumbs=document.getElementById('slide-thumbs');
+    var prev=document.getElementById('slide-prev');
+    var next=document.getElementById('slide-next');
+    function updateThumbs(restoreFocus){
+      var start=Math.max(1,cur-4),end=Math.min(total,start+9);
+      if(end-start<9)start=Math.max(1,end-9);
+      var frag=document.createDocumentFragment();
       for(var i=start;i<=end;i++){
         (function(n){
-          var th=document.createElement('img');
-          th.src='/images/slides/slide-'+('0'+n).slice(-2)+'.jpg';
-          th.alt='Слайд '+n;
-          th.style.cssText='width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(n===cur?'var(--cyan)':'transparent')+';transition:.15s;';
-          th.onclick=function(){goTo(n);};
-          thumbs.appendChild(th);
+          var button=document.createElement('button');
+          button.type='button';button.className='slide-thumb';
+          button.setAttribute('aria-label','Слайд '+n+' из '+total);
+          button.setAttribute('aria-pressed',String(n===cur));
+          button.dataset.slide=String(n);
+          var preview=document.createElement('span');
+          preview.setAttribute('aria-hidden','true');
+          preview.className='slide-preview';
+          var col=(n-1)%4,row=Math.floor((n-1)/4);
+          preview.style.backgroundPosition=(col*100/3)+'% '+(row*100/5)+'%';
+          button.appendChild(preview);
+          button.addEventListener('click',function(e){goTo(n,true,e.detail>0);});
+          frag.appendChild(button);
         })(i);
       }
+      thumbs.replaceChildren(frag);
+      if(restoreFocus){var active=thumbs.querySelector('[data-slide="'+cur+'"]');if(active)active.focus({preventScroll:true});}
     }
-
-    function goTo(n){
+    function goTo(n,restoreFocus,showStage){
+      if(!Number.isInteger(n)||n<1||n>total)return;
       cur=n;
+      img.loading='eager';
       img.src='/images/slides/slide-'+('0'+cur).slice(-2)+'.jpg';
       img.alt='Слайд '+cur+' из '+total;
       counter.textContent=cur+' / '+total;
-      // Обновляем точки
-      var ds=dots.querySelectorAll('button');
-      ds.forEach(function(d,i){d.style.background=(i+1===cur?'var(--cyan)':'var(--line)');});
-      updateThumbs();
-      // Плавный скролл к просмотрщику
-      document.getElementById('slides-viewer').scrollIntoView({behavior:'smooth',block:'nearest'});
+      select.value=String(cur);
+      updateThumbs(restoreFocus);
+      if(showStage){img.parentElement.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}
     }
-
-    window.nextSlide=function(){goTo(cur<total?cur+1:1);};
-    window.prevSlide=function(){goTo(cur>1?cur-1:total);};
-
-    // Свайп на мобильных
-    var startX=0;
-    img.parentElement.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;},{passive:true});
-    img.parentElement.addEventListener('touchend',function(e){
-      var dx=e.changedTouches[0].clientX-startX;
-      if(Math.abs(dx)>40){dx<0?nextSlide():prevSlide();}
-    },{passive:true});
-
-    // Клавиши
-    document.addEventListener('keydown',function(e){
-      if(e.key==='ArrowRight')nextSlide();
-      if(e.key==='ArrowLeft')prevSlide();
+    function goNext(restore){goTo(cur<total?cur+1:1,restore,false);}
+    function goPrev(restore){goTo(cur>1?cur-1:total,restore,false);}
+    prev.addEventListener('click',function(){goPrev(false);});
+    next.addEventListener('click',function(){goNext(false);});
+    select.addEventListener('change',function(){goTo(Number(select.value),false,false);});
+    // Arrow keys only when focus is inside the presentation, never in a form
+    // or elsewhere on the page. Native select arrow behaviour is preserved.
+    viewer.addEventListener('keydown',function(e){
+      if(e.target===select||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      var restore=!!e.target.closest('.slide-thumb');
+      if(e.key==='ArrowRight'){e.preventDefault();goNext(restore);}
+      if(e.key==='ArrowLeft'){e.preventDefault();goPrev(restore);}
     });
-
-    updateThumbs();
+    var touch=null;
+    img.parentElement.addEventListener('touchstart',function(e){touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+    img.parentElement.addEventListener('touchend',function(e){
+      if(!touch||e.changedTouches.length!==1){touch=null;return;}
+      var dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?goNext(false):goPrev(false);}
+    },{passive:true});
+    img.parentElement.addEventListener('touchcancel',function(){touch=null;},{passive:true});
+    updateThumbs(false);
   })();
   </script>
 </div></section>
