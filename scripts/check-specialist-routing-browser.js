@@ -104,6 +104,18 @@ async function main(){
     assert.equal(await counter.textContent(),'5 / 23');assert.equal(await name.inputValue(),'Тестовая строка без отправки');
     page.off('request',track);
     console.log('Presentation thumbnail sprite and scoped keyboard/gallery controls '+width);
+    // Procurement-specific buyer CTA: English local form and existing RU
+    // contextual route, preserving editable text. No submissions.
+    assert.equal((await page.goto(origin+'/en/localization/',{waitUntil:'domcontentloaded'})).status(),200);
+    await page.locator('#procurement-readiness a.btn.pri').click();await page.waitForURL(origin+'/en/localization/#contact');
+    assert(await page.locator('#contact form').isVisible());
+    assert.equal((await page.goto(origin+'/localization/',{waitUntil:'domcontentloaded'})).status(),200);
+    await page.locator('#procurement-readiness a.btn.pri').click();
+    await page.waitForURL(u=>u.pathname==='/'&&u.hash==='#lead'&&u.searchParams.get('from')==='/localization/');
+    const task=page.locator('#lead textarea[name="device"]');
+    await page.waitForFunction(()=>document.querySelector('#lead textarea[name="device"]').value.includes('Локализация медицинского изделия'));
+    await task.fill('Уточнённая задача закупочной локализации');assert.equal(await task.inputValue(),'Уточнённая задача закупочной локализации');
+    console.log('RU/EN procurement readiness to existing lead form '+width);
     assert.equal(posts,0);
    }finally{await page.close();}
   }
