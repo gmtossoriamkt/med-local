@@ -128,6 +128,29 @@ async function main(){
      assert(await page.locator(formHash+' form').isVisible());
      console.log('Registration FGIS evidence to local form '+path+' '+width);
     }
+    // English company portfolio uses mobile-readable whole-row case links.
+    const ids=['master','deost','lidkor','baihe-medical','pirogov-rnrmu'];
+    for(const id of ids){
+     assert.equal((await page.goto(origin+'/en/about/',{waitUntil:'domcontentloaded'})).status(),200);
+     const rows=page.locator('main .portfolio-row');assert.equal(await rows.count(),5);
+     const link=page.locator('main .portfolio-row[href="/en/cases/#'+id+'"]');
+     assert.equal(await link.count(),1);assert(await link.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&[...e.children].every(c=>c.scrollWidth<=c.clientWidth+1);}));
+     await link.click();await page.waitForURL(origin+'/en/cases/#'+id);assert(await page.locator('#'+id).isVisible());
+     console.log('English About portfolio row '+id+' '+width);
+    }
+    await page.goto(origin+'/en/about/',{waitUntil:'domcontentloaded'});await page.locator('main a.btn.pri[href="#contact"]').click();
+    await page.waitForURL(origin+'/en/about/#contact');assert(await page.locator('#contact form').isVisible());
+    await page.goto(origin+'/en/contacts/',{waitUntil:'domcontentloaded'});assert(await page.getByText('Management',{exact:true}).isVisible());
+    assert.equal(await page.locator('main a[href="mailto:ceo@med-local.ru"]').count(),1);
+    // Custom error body: preserve noindex and give both language groups a real
+    // recovery route to a quote form. Server's true 404 is checked live separately.
+    for(const [lang,href,hash] of [['ru','/#lead','#lead'],['en','/en/#contact','#contact']]){
+     await page.goto(origin+'/404.html',{waitUntil:'domcontentloaded'});
+     assert.match(await page.locator('meta[name="robots"]').getAttribute('content'),/noindex/);
+     const link=page.locator('.recovery-card[aria-labelledby="recovery-'+lang+'"] a[href="'+href+'"]');
+     assert.equal(await link.count(),1);await link.click();await page.waitForURL(origin+href);
+     assert(await page.locator(hash+' form').isVisible());console.log('404 bilingual recovery '+lang+' '+width);
+    }
     assert.equal(posts,0);
    }finally{await page.close();}
   }
