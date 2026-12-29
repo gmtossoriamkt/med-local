@@ -116,6 +116,18 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector('#lead textarea[name="device"]').value.includes('Локализация медицинского изделия'));
     await task.fill('Уточнённая задача закупочной локализации');assert.equal(await task.inputValue(),'Уточнённая задача закупочной локализации');
     console.log('RU/EN procurement readiness to existing lead form '+width);
+    // Registration testing evidence: the actual testing card opens the new
+    // regulatory section and from there the existing local form.
+    for(const [path,formHash] of [['/registration/','#lead'],['/en/registration/','#contact']]){
+     assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
+     await page.locator('main a[href="#fgis-test-records"]').click();await page.waitForURL(origin+path+'#fgis-test-records');
+     const evidence=page.locator('#fgis-test-records');assert(await evidence.isVisible());
+     assert.equal(await evidence.locator('a[href="https://roszdravnadzor.gov.ru/medproducts/questions/faq/c6438/302"]').count(),1);
+     const guide=evidence.locator('a[href="https://probarium.ru/blog/tehnicheskie-i-klinicheskie-ispytaniya-poryadok/"]');assert.equal(await guide.count(),1);
+     await evidence.locator('a.btn.pri').click();await page.waitForURL(origin+path+formHash);
+     assert(await page.locator(formHash+' form').isVisible());
+     console.log('Registration FGIS evidence to local form '+path+' '+width);
+    }
     assert.equal(posts,0);
    }finally{await page.close();}
   }
