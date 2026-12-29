@@ -75,6 +75,35 @@ async function main(){
     await page.locator('main a.btn.pri[href="/en/#contact"]').click();await page.waitForURL(origin+'/en/#contact');
     assert(await page.locator('#contact form').isVisible());
     console.log('English portfolio to quote form '+width);
+    // Presentation gallery: one compressed thumbnail resource, controls operate
+    // only with focus in the gallery, and the actual full-size slide still opens.
+    const slidesRequested=new Set();
+    const track=req=>{const u=new URL(req.url());if(u.pathname.startsWith('/images/slides/'))slidesRequested.add(u.pathname);};
+    page.on('request',track);
+    assert.equal((await page.goto(origin+'/about/',{waitUntil:'domcontentloaded'})).status(),200);
+    const picker=page.locator('#slide-select'),counter=page.locator('#slide-counter');
+    const thumbButtons=page.locator('#slide-thumbs button');
+    await page.locator('#slide-thumbs').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/images/slides/slide-previews.webp')));
+    assert.equal(await picker.locator('option').count(),23);assert.equal(await thumbButtons.count(),10);
+    assert(slidesRequested.has('/images/slides/slide-previews.webp'));
+    assert([...slidesRequested].filter(p=>/slide-\d\d\.jpg$/.test(p)).every(p=>p==='/images/slides/slide-01.jpg'));
+    for(const button of await thumbButtons.all()){
+     assert(await button.getAttribute('aria-label'));
+     assert(await button.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;}));
+    }
+    await picker.selectOption('23');assert.equal(await counter.textContent(),'23 / 23');
+    assert.equal(await page.locator('#slide-img').getAttribute('src'),'/images/slides/slide-23.jpg');
+    await page.getByRole('button',{name:'Следующий слайд',exact:true}).click();assert.equal(await counter.textContent(),'1 / 23');
+    await page.getByRole('button',{name:'Предыдущий слайд',exact:true}).click();assert.equal(await counter.textContent(),'23 / 23');
+    await picker.selectOption('1');const fourth=page.getByRole('button',{name:'Слайд 4 из 23',exact:true});
+    await fourth.focus();await fourth.press('Enter');assert.equal(await counter.textContent(),'4 / 23');
+    assert.equal(await page.locator('#slide-thumbs button[aria-pressed="true"]').getAttribute('data-slide'),'4');
+    await page.keyboard.press('ArrowRight');assert.equal(await counter.textContent(),'5 / 23');
+    const name=page.locator('main form input[name="name"]');await name.fill('Тестовая строка без отправки');await name.press('ArrowLeft');
+    assert.equal(await counter.textContent(),'5 / 23');assert.equal(await name.inputValue(),'Тестовая строка без отправки');
+    page.off('request',track);
+    console.log('Presentation thumbnail sprite and scoped keyboard/gallery controls '+width);
     assert.equal(posts,0);
    }finally{await page.close();}
   }
