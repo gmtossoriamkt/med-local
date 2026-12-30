@@ -3,7 +3,7 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const origin='https://med-local.ru';
-const routes=['/blog/ngs-versiya-otcheta/','/blog/evraziyskiy-reestr-promtovarov-medizdeliya-eaes/','/blog/robot-interfejs-otvetstvennost/','/blog/umnyj-protez-komplektaciya/'];
+const routes=['/blog/ngs-versiya-otcheta/','/blog/evraziyskiy-reestr-promtovarov-medizdeliya-eaes/','/blog/robot-interfejs-otvetstvennost/','/blog/umnyj-protez-komplektaciya/','/blog/bioprinter-zhurnal-proshivki/'];
 async function main(){
  const browser=await chromium.launch({channel:'chrome'});
  try{
@@ -26,7 +26,14 @@ async function main(){
      const author=e.previousElementSibling, date=e.nextElementSibling;
      return {author:author.textContent,date:date.textContent,dateTime:date.getAttribute('datetime'),dateVisible:date.getBoundingClientRect().width>0,authorVisible:author.getBoundingClientRect().height>0,otherSeparators:[...e.parentElement.children].filter(x=>x!==e&&x.textContent.trim()==='·').every(x=>getComputedStyle(x).display!=='none')};
     });
-    if(route.includes("umnyj-protez-komplektaciya")) assert.match(state.author,/Редакция Инженерного центра/);else assert.match(state.author,/Танделов.*·.*Аудитор.*·.*АУСОМИ/);assert(state.authorVisible);assert(state.dateVisible);assert.match(state.date,/^Опубликовано:/);assert.match(state.dateTime,/^2026-\d{2}-\d{2}$/);assert(state.otherSeparators);
+    if(route.includes("bioprinter-zhurnal-proshivki")) assert.match(state.author,/Редакция Инженерного центра/);else assert.match(state.author,/Танделов, генеральный директор ГМТ.*·.*Аудитор.*·.*АУСОМИ/);assert(state.authorVisible);assert(state.dateVisible);assert.match(state.date,/^Опубликовано:/);assert.match(state.dateTime,/^2026-\d{2}-\d{2}$/);assert(state.otherSeparators);
+    if(route.includes('umnyj-protez-komplektaciya')){
+     assert.equal(state.dateTime,'2026-12-30');assert.equal(await page.locator('h1').count(),1);
+     assert.match(await page.locator('h1').textContent(),/Умные протезы и нейроинтерфейсы/);
+     assert.equal(await page.locator('.article-table-scroll[role=region]').count(),2);
+     assert.equal(await page.locator('.faq-item').count(),5);
+     assert.ok(await page.evaluate(async()=>{await document.fonts.ready;return document.documentElement.scrollWidth<=innerWidth+2;}));
+    }
     assert.equal(posts,0);console.log('Publication separator '+route+' '+width+' '+(width<768?'hidden':'visible'));
    }finally{await page.close();}
   }
